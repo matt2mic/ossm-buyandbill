@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pharmacy">
+<title>Pharmacy — ONE Orthopaedics</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --accent:#1A7A4A;--accent-dark:#0F5233;--accent-light:#E1F5EE;
+  --orange:#C8601A;--orange-light:#FAF0E1;--orange-dark:#7A3A0A;
+  --bg:#F5F5F7;--card:#fff;--border:#E0E0E5;
+  --text:#1C1C1E;--muted:#6E6E73;--hint:#AEAEB2;
+  --danger:#C0392B;--radius:14px;--radius-sm:10px;
+}
+html,body{height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;color:var(--text);font-size:16px;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;overflow:hidden}
+
+.header{background:var(--card);border-bottom:0.5px solid var(--border);padding:14px 20px 12px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.header-left h1{font-size:18px;font-weight:600;letter-spacing:-0.3px}
+.header-left p{font-size:12px;color:var(--muted);margin-top:1px}
+.pill{background:var(--accent-light);color:var(--accent-dark);font-size:12px;font-weight:600;padding:5px 11px;border-radius:20px}
+
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--card);border-bottom:0.5px solid var(--border);flex-shrink:0}
+.stat{padding:9px 0;text-align:center;border-right:0.5px solid var(--border)}
+.stat:last-child{border-right:none}
+.stat-num{font-size:19px;font-weight:600}
+.stat-lbl{font-size:10px;color:var(--muted);margin-top:1px}
+
+.tabs{display:flex;background:var(--card);border-bottom:0.5px solid var(--border);flex-shrink:0}
+.tab{flex:1;padding:10px 0;text-align:center;font-size:14px;font-weight:500;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pane{display:none;padding:16px}
+.pane.active{display:block}
+
+.section-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin:0 0 8px 4px}
+.section-label.orange{color:var(--orange)}
+
+.form-group{background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);overflow:hidden;margin-bottom:18px}
+.form-group.orange-group{border-color:#E8C4A0}
+
+.field{display:flex;align-items:center;min-height:50px;padding:0 16px;border-bottom:0.5px solid var(--border)}
+.field:last-child{border-bottom:none}
+.field label{font-size:14px;color:var(--text);min-width:130px;flex-shrink:0}
+.field input,.field select{flex:1;border:none;outline:none;font-size:14px;color:var(--text);background:transparent;text-align:right;font-family:inherit;padding:14px 0;min-width:0}
+.field select{-webkit-appearance:none}
+.field input::placeholder{color:var(--hint)}
+textarea{border:none;outline:none;font-size:14px;color:var(--text);background:transparent;font-family:inherit;resize:none;line-height:1.5}
+
+/* Sign-out divider banner */
+.signout-divider{background:var(--orange-light);border:1px solid #E8C4A0;border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.signout-divider span{font-size:13px;font-weight:600;color:var(--orange-dark)}
+.signout-divider p{font-size:12px;color:var(--orange);margin:0}
+
+/* Sig pad */
+.sig-wrap{padding:14px 16px}
+.sig-label-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sig-label-row span{font-size:14px;color:var(--text)}
+.btn-clear-sig{font-size:13px;color:var(--accent);background:none;border:none;cursor:pointer;font-weight:500;padding:4px 0}
+canvas#sig-canvas{width:100%;height:140px;border:1px dashed var(--border);border-radius:var(--radius-sm);background:#FAFAFA;display:block;touch-action:none}
+.sig-placeholder{position:relative}
+.sig-hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:13px;color:var(--hint);pointer-events:none;white-space:nowrap}
+
+.btn-save{width:100%;padding:16px;font-size:17px;font-weight:600;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);cursor:pointer;margin-bottom:32px}
+.btn-save:active{background:var(--accent-dark);transform:scale(0.99)}
+
+/* Month bar */
+.month-bar{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;scrollbar-width:none}
+.month-bar::-webkit-scrollbar{display:none}
+.month-btn{flex-shrink:0;padding:7px 14px;font-size:13px;font-weight:500;border-radius:20px;border:0.5px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;white-space:nowrap}
+.month-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.month-btn.current{border-color:var(--accent);color:var(--accent)}
+
+.log-toolbar{display:flex;gap:10px;margin-bottom:14px}
+.btn-export{flex:1;padding:13px;font-size:15px;font-weight:600;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.btn-export:active{background:var(--accent-dark);transform:scale(0.99)}
+.btn-export svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.btn-clear-month{padding:13px 18px;font-size:15px;font-weight:500;background:var(--card);color:var(--danger);border:0.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer}
+
+.log-empty{text-align:center;padding:48px 20px;color:var(--muted);font-size:15px;line-height:1.6}
+
+/* Log entries */
+.entry{background:var(--card);border-radius:var(--radius-sm);border:0.5px solid var(--border);padding:13px 16px;margin-bottom:10px}
+.entry-row1{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px}
+.entry-name{font-size:15px;font-weight:600}
+.entry-med{display:inline-block;font-size:12px;font-weight:600;background:var(--accent-light);color:var(--accent-dark);border-radius:6px;padding:3px 9px}
+.entry-meta{font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:6px}
+.entry-signout{background:var(--orange-light);border-radius:6px;padding:7px 10px;margin-top:6px;font-size:12px;color:var(--orange-dark);line-height:1.7}
+.entry-signout strong{font-weight:600}
+.entry-sig-row{display:flex;align-items:center;gap:10px;border-top:0.5px solid var(--border);padding-top:8px;margin-top:6px}
+.entry-sig-img{height:36px;max-width:120px;object-fit:contain;border:0.5px solid var(--border);border-radius:6px;background:#fff}
+.entry-sig-label{font-size:11px;color:var(--muted)}
+.no-sig{font-size:12px;color:var(--hint);font-style:italic}
+
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:#1C1C1E;color:#fff;padding:11px 22px;border-radius:20px;font-size:14px;font-weight:500;opacity:0;transition:all 0.25s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Custom dropdown */
+.dd-field{display:flex;align-items:center;min-height:50px;padding:0 16px;border-bottom:0.5px solid var(--border);cursor:pointer}
+.dd-field:last-child{border-bottom:none}
+.dd-label{font-size:14px;color:var(--text);min-width:130px;flex-shrink:0}
+.dd-value{flex:1;font-size:14px;text-align:right;color:var(--text);padding:14px 0}
+.dd-value.placeholder{color:var(--hint)}
+.dd-arrow{margin-left:6px;color:var(--hint);font-size:12px;flex-shrink:0}
+.dd-overlay{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.4)}
+.dd-sheet{position:absolute;bottom:0;left:0;right:0;background:var(--card);border-radius:18px 18px 0 0;overflow:hidden;max-height:60vh;display:flex;flex-direction:column}
+.dd-sheet-header{padding:14px 16px 10px;border-bottom:0.5px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.dd-sheet-title{font-size:16px;font-weight:600;color:var(--text)}
+.dd-sheet-cancel{font-size:15px;color:var(--accent);background:none;border:none;cursor:pointer;padding:4px 0}
+.dd-options{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dd-option{padding:16px;font-size:16px;color:var(--text);border-bottom:0.5px solid var(--border);cursor:pointer}
+.dd-option:last-child{border-bottom:none}
+.dd-option:active{background:var(--bg)}
+.dd-option.selected{color:var(--accent);font-weight:600}
+.dd-option.selected::after{content:" ✓";float:right}
+
+.queue-banner{display:none;align-items:center;gap:8px;background:#FFF3CD;border:1px solid #F0C040;padding:9px 14px;margin:8px 12px 0;border-radius:var(--radius-sm);flex-shrink:0}
+.queue-banner svg{flex-shrink:0;width:16px;height:16px}
+.queue-count{font-size:13px;font-weight:500;color:#7A5F00;flex:1}
+.queue-retry{font-size:13px;font-weight:600;color:#C8601A;background:none;border:none;cursor:pointer;padding:0}
+
+/* Success confirmation overlay */
+.success-overlay{display:none;position:fixed;inset:0;z-index:250;background:rgba(0,0,0,0.5);align-items:center;justify-content:center}
+.success-overlay.show{display:flex}
+.success-card{background:var(--card);border-radius:var(--radius);padding:28px 24px;text-align:center;width:80%;max-width:320px;box-shadow:0 10px 40px rgba(0,0,0,0.2)}
+.success-icon{width:60px;height:60px;background:var(--accent-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.success-icon svg{width:32px;height:32px;stroke:var(--accent);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.success-title{font-size:18px;font-weight:600;color:var(--text);margin-bottom:6px}
+.success-sub{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.5}
+.success-btn{width:100%;padding:13px;font-size:15px;font-weight:600;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;margin-bottom:8px}
+.success-btn-ghost{width:100%;padding:11px;font-size:14px;font-weight:500;background:none;color:var(--muted);border:0.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Pharmacy</h1>
+    <p>ONE Orthopaedics, PC &nbsp;<span id="sync-status" style="font-size:11px;color:#27AE60">● Live</span></p>
+  </div>
+  <div class="pill" id="entry-count">0 entries</div>
+</div>
+<div id="queue-banner-ph" class="queue-banner">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#C8601A" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+  <span class="queue-count"></span>
+  <button class="queue-retry" onclick="flushQueue(QUEUE_KEY_PH)">Sync now</button>
+</div>
+<div class="stats">
+  <div class="stat"><div class="stat-num" id="s-today">0</div><div class="stat-lbl">Today</div></div>
+  <div class="stat"><div class="stat-num" id="s-month">0</div><div class="stat-lbl">This month</div></div>
+  <div class="stat"><div class="stat-num" id="s-total">0</div><div class="stat-lbl">All time</div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('form',this)">New Entry</button>
+  <button class="tab" onclick="switchTab('log',this)">Log History</button>
+</div>
+
+<div class="content">
+
+  <!-- ══ INCOMING + SIGN-OUT FORM ══ -->
+  <div class="pane active" id="pane-form">
+
+    <div class="section-label" style="margin-top:4px">Patient</div>
+    <div class="form-group">
+      <div class="dd-field" onclick="openDropdown('f-location-ph',[{value:'',label:'Select...'},{value:'Temecula',label:'Temecula'},{value:'Riverside',label:'Riverside'},{value:'Corona',label:'Corona'}],getDDVal('f-location-ph'),'Location',function(v){setDDVal('f-location-ph',v,['','Temecula','Riverside','Corona']);})"><span class="dd-label">Location</span><span id="f-location-ph-val" class="dd-value placeholder" data-value="">Select...</span><span class="dd-arrow">›</span></div>
+      <div class="field">
+        <label>Patient name</label>
+        <input type="text" id="f-patient" placeholder="Last, First" style="text-transform:capitalize">
+      </div>
+    </div>
+
+    <div class="section-label">Medication received</div>
+    <div class="form-group">
+      <div class="dd-field" onclick="openDropdown('f-med',['','Euflexxa','Hyalgan','Orthovisc','Supartz','Synvisc One','Xiaflex','Other'],getDDVal('f-med'),'Type of Medication',function(v){setDDVal('f-med',v,['','Euflexxa','Hyalgan','Orthovisc','Supartz','Synvisc One','Xiaflex','Other']);toggleMedNotes(v);})"><span class="dd-label">Type of medication</span><span id="f-med-val" class="dd-value placeholder" data-value="">Select...</span><span class="dd-arrow">›</span></div>
+      <div class="field" id="med-notes-field" style="display:none;align-items:flex-start;padding:12px 16px">
+        <label style="padding-top:3px;min-width:130px;flex-shrink:0">Medication name</label>
+        <textarea id="f-med-notes" placeholder="Type medication name..." style="flex:1;padding-left:12px;min-height:52px"></textarea>
+      </div>
+      <div class="field"><label>Boxes received</label><input type="number" id="f-units-received" placeholder="e.g. 6" min="1" inputmode="numeric"></div>
+      <div class="field"><label>Date received</label><input type="text" id="f-date-received" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;color:var(--text);background:transparent;text-align:right;font-family:inherit;padding:14px 0;min-width:0"></div>
+      <div class="field"><label>Received by</label><input type="text" id="f-received-by" placeholder="Staff name"></div>
+      <div class="field"><label>Location of meds</label><input type="text" id="f-location" placeholder="e.g. Fridge, Bldg 2"></div>
+    </div>
+
+    <div class="section-label">Patient notification</div>
+    <div class="form-group">
+      <div class="dd-field" onclick="openDropdown('f-notified-by',['','Phone','VM','Text','LVM','Office','Other'],getDDVal('f-notified-by'),'PT Notified By',function(v){setDDVal('f-notified-by',v,['','Phone','VM','Text','LVM','Office','Other']);})"><span class="dd-label">PT notified by</span><span id="f-notified-by-val" class="dd-value placeholder" data-value="">Select...</span><span class="dd-arrow">›</span></div>
+      <div class="field"><label>Appt date 1</label><input type="text" id="f-appt-date-1" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;color:var(--text);background:transparent;text-align:right;font-family:inherit;padding:14px 0;min-width:0"></div>
+      <div class="field"><label>Appt date 2</label><input type="text" id="f-appt-date-2" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;color:var(--text);background:transparent;text-align:right;font-family:inherit;padding:14px 0;min-width:0"></div>
+      <div class="field"><label>Appt date 3</label><input type="text" id="f-appt-date-3" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;color:var(--text);background:transparent;text-align:right;font-family:inherit;padding:14px 0;min-width:0"></div>
+    </div>
+
+    <!-- Sign-out section on same form -->
+    <div class="signout-divider">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8601A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <div>
+        <span>Medication Sign-Out</span>
+        <p>Only fill in if boxes were taken out of this shipment</p>
+      </div>
+    </div>
+
+    <div class="form-group orange-group">
+      <div class="field">
+        <label>Boxes taken out</label>
+        <input type="number" id="f-boxes-taken" placeholder="e.g. 2" min="1" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label>Boxes remaining</label>
+        <input type="number" id="f-boxes-remaining" placeholder="e.g. 4" min="0" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label>Taken by</label>
+        <input type="text" id="f-taken-by" placeholder="Name or initials" style="text-transform:capitalize">
+      </div>
+      <div class="field"><label>Date of service</label><input type="text" id="f-dos" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;color:var(--text);background:transparent;text-align:right;font-family:inherit;padding:14px 0;min-width:0"></div>
+      <div class="field" id="signout-notes-field" style="align-items:flex-start;padding:12px 16px">
+        <label style="padding-top:3px;min-width:130px;flex-shrink:0">Sign-out notes</label>
+        <textarea id="f-signout-notes" placeholder="Optional — e.g. partial dose used for patient" style="flex:1;padding-left:12px;min-height:52px"></textarea>
+      </div>
+    </div>
+
+    <div class="section-label">Pharmacy sign-off</div>
+    <div class="form-group">
+      <div class="field"><label>Signed by</label><input type="text" id="f-signer" placeholder="Staff name or initials"></div>
+      <div class="sig-wrap">
+        <div class="sig-label-row">
+          <span>Signature</span>
+          <button class="btn-clear-sig" onclick="clearSig()">Clear</button>
+        </div>
+        <div class="sig-placeholder">
+          <canvas id="sig-canvas"></canvas>
+          <span class="sig-hint" id="sig-hint">Sign here</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-save" onclick="submitEntry()">Save entry</button>
+  </div>
+
+  <!-- ══ LOG HISTORY ══ -->
+  <div class="pane" id="pane-log">
+    <div id="log-loading" style="display:none;text-align:center;padding:20px;font-size:14px;color:var(--muted)">⏳ Loading latest entries...</div>
+    <div style="position:relative;margin-bottom:12px">
+      <svg style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;pointer-events:none" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search-input" placeholder="Search by patient name or medication..." oninput="onSearch(this.value)" style="width:100%;padding:12px 12px 12px 36px;font-size:15px;border:0.5px solid var(--border);border-radius:var(--radius-sm);background:var(--card);color:var(--text);font-family:inherit;outline:none">
+    </div>
+    <div id="search-results" style="display:none"></div>
+    <div id="month-section">
+      <div class="month-bar" id="month-bar"></div>
+      <div class="log-toolbar">
+        <button onclick="renderLog()" style="padding:13px 14px;font-size:15px;font-weight:500;background:var(--card);color:var(--accent);border:0.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;flex-shrink:0">↻</button>
+        <button class="btn-export" onclick="exportCSV()">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export month
+        </button>
+        <button class="btn-clear-month" onclick="clearMonth()">Clear</button>
+      </div>
+      <div id="log-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'ossm_incoming_meds_v2';
+const nowD = new Date();
+const today = nowD.toISOString().split('T')[0];
+const currentMonthKey = today.substring(0,7);
+let selectedMonth = currentMonthKey;
+let hasSig = false;
+
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ return {}; } }
+function save(d){ localStorage.setItem(KEY, JSON.stringify(d)); }
+function g(id){ return document.getElementById(id); }
+
+function normaliseDate(d){
+  if(!d) return '';
+  d = String(d).trim();
+  // Already ISO YYYY-MM-DD
+  if(/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+  // MM/DD/YYYY
+  if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(d)){
+    const p=d.split('/');
+    return p[2]+'-'+p[0].padStart(2,'0')+'-'+p[1].padStart(2,'0');
+  }
+  // Google Sheets date serial or other — try parsing
+  const parsed = new Date(d);
+  if(!isNaN(parsed.getTime())){
+    return parsed.toISOString().split('T')[0];
+  }
+  return '';
+}
+function fmt(d){
+  if(!d||d==='undefined'||d==='null') return '';
+  d = String(d).trim();
+  // Already MM/DD/YYYY
+  if(/^\d{2}\/\d{2}\/\d{4}$/.test(d)) return d;
+  // ISO YYYY-MM-DD
+  if(/^\d{4}-\d{2}-\d{2}$/.test(d)){
+    const [y,m,dy]=d.split('-'); return `${m}/${dy}/${y}`;
+  }
+  return d;
+}
+function monthLabel(k){ const [y,m]=k.split('-'); return new Date(y,m-1,1).toLocaleDateString('en-US',{month:'short',year:'numeric'}); }
+
+// ── Signature pad ──
+const canvas = g('sig-canvas');
+const ctx = canvas.getContext('2d');
+let drawing=false, lastX=0, lastY=0;
+function resizeCanvas(){
+  const rect=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  const imgData=hasSig?ctx.getImageData(0,0,canvas.width,canvas.height):null;
+  canvas.width=rect.width*dpr; canvas.height=rect.height*dpr;
+  ctx.scale(dpr,dpr); ctx.strokeStyle='#1C1C1E'; ctx.lineWidth=2; ctx.lineCap='round'; ctx.lineJoin='round';
+  if(imgData) ctx.putImageData(imgData,0,0);
+}
+function getPos(e){ const r=canvas.getBoundingClientRect(),s=e.touches?e.touches[0]:e; return{x:s.clientX-r.left,y:s.clientY-r.top}; }
+canvas.addEventListener('mousedown',e=>{drawing=true;const p=getPos(e);lastX=p.x;lastY=p.y;});
+canvas.addEventListener('mousemove',e=>{if(!drawing)return;draw(e);});
+canvas.addEventListener('mouseup',()=>{drawing=false;});
+canvas.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;const p=getPos(e);lastX=p.x;lastY=p.y;},{passive:false});
+canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;draw(e);},{passive:false});
+canvas.addEventListener('touchend',()=>{drawing=false;});
+function draw(e){ const p=getPos(e); ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(p.x,p.y);ctx.stroke(); lastX=p.x;lastY=p.y; hasSig=true;g('sig-hint').style.display='none'; }
+function clearSig(){ const r=canvas.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);hasSig=false;g('sig-hint').style.display=''; }
+function getSigDataURL(){ return hasSig?canvas.toDataURL('image/png'):''; }
+window.addEventListener('resize',resizeCanvas);
+setTimeout(resizeCanvas,100);
+
+// ── Other medication notes toggle ──
+function toggleMedNotes(val){
+  g('med-notes-field').style.display = val==='Other' ? 'flex' : 'none';
+  if(val!=='Other') g('f-med-notes').value='';
+}
+
+// ── Tab switch ──
+function switchTab(name,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  g('pane-'+name).classList.add('active');
+  if(name==='log') renderLog();
+}
+
+// ── Stats ──
+function updateStats(){
+  const all=getCloudOrLocal(), flat=Object.values(all).flat();
+  g('s-total').textContent=flat.length;
+  g('s-today').textContent=flat.filter(e=>e.dateReceived===today).length;
+  g('s-month').textContent=(all[currentMonthKey]||[]).length;
+  const n=flat.length;
+  g('entry-count').textContent=n+(n===1?' entry':' entries');
+}
+
+// ── Month bar ──
+function renderMonthBar(){
+  const all=getCloudOrLocal(), keys=Object.keys(all).sort().reverse();
+  if(!keys.includes(currentMonthKey)) keys.unshift(currentMonthKey);
+  g('month-bar').innerHTML=keys.map(k=>`
+    <button class="month-btn ${k===selectedMonth?'active':''} ${k===currentMonthKey&&k!==selectedMonth?'current':''}"
+      onclick="selectMonth('${k}')">${monthLabel(k)}${k===currentMonthKey?' ★':''}</button>
+  `).join('');
+}
+function selectMonth(key){ selectedMonth=key; renderMonthBar(); renderEntries(); }
+
+// ── Render entries ──
+function entryHTML(e){
+  const medName = e.med==='Other'&&e.medNotes ? e.medNotes : e.med||'—';
+  const hasSignout = e.boxesTaken || e.takenBy;
+  return `
+    <div class="entry">
+      <div class="entry-row1">
+        <span class="entry-name">${e.patient||'—'}</span>
+        <span class="entry-med">${medName}</span>
+      </div>
+      <div class="entry-meta">
+        Received: ${fmt(e.dateReceived)||'—'} &nbsp;·&nbsp; By: ${e.receivedBy||'—'}${e.unitsReceived?' &nbsp;·&nbsp; Boxes in: <strong>'+e.unitsReceived+'</strong>':''}<br>
+        Location: ${e.location||'—'}<br>
+        PT notified: ${e.notifiedBy||'—'} &nbsp;·&nbsp; Appts: ${[fmt(e.apptDate1),fmt(e.apptDate2),fmt(e.apptDate3)].filter(Boolean).join(' · ')||'—'}
+      </div>
+      ${hasSignout ? `
+      <div class="entry-signout">
+        <strong>Sign-out:</strong> ${e.takenBy||'?'} took <strong>${e.boxesTaken}</strong> box${e.boxesTaken==1?'':'es'}${e.dos?' on '+fmt(e.dos):''}${e.boxesRemaining!==''&&e.boxesRemaining!==undefined?' &nbsp;·&nbsp; Remaining: <strong>'+e.boxesRemaining+'</strong>':''}${e.signoutNotes?' &nbsp;·&nbsp; '+e.signoutNotes:''}
+      </div>` : ''}
+      <div class="entry-sig-row">
+        ${e.sigDataURL?`<img class="entry-sig-img" src="${e.sigDataURL}" alt="Signature">`:'<span class="no-sig">No signature captured</span>'}
+        <span class="entry-sig-label">${e.signer?'Signed: '+e.signer:''}</span>
+      </div>
+      <button onclick="editEntry('${e._id}')" style="width:100%;margin-top:10px;padding:10px;font-size:14px;font-weight:500;color:var(--accent);background:var(--accent-light);border:none;border-radius:var(--radius-sm);cursor:pointer">✏️ Edit this entry</button>
+    </div>`;
+}
+
+function renderEntries(){
+  const all=getCloudOrLocal(), entries=(all[selectedMonth]||[]).slice().reverse(), list=g('log-list');
+  if(!entries.length){ list.innerHTML=`<div class="log-empty">${selectedMonth===currentMonthKey?'No entries yet this month.':'No entries for '+monthLabel(selectedMonth)+'.'}</div>`; return; }
+  list.innerHTML=entries.map(entryHTML).join('');
+}
+
+function renderLog(){
+  renderMonthBar();
+  renderEntries();
+  if(isOnline()){
+    loadFromCloud().then(ok=>{
+      if(ok){ renderMonthBar(); renderEntries(); updateStats(); }
+    });
+  }
+}
+
+// ── Search ──
+function onSearch(q){
+  const term=q.trim().toLowerCase(), searchDiv=g('search-results'), monthSection=g('month-section');
+  if(!term){ searchDiv.style.display='none'; monthSection.style.display='block'; return; }
+  searchDiv.style.display='block'; monthSection.style.display='none';
+  const all=getCloudOrLocal(), allEntries=Object.values(all).flat().reverse();
+  const matches=allEntries.filter(e=>(e.patient||'').toLowerCase().includes(term)||(e.med||'').toLowerCase().includes(term)||(e.medNotes||'').toLowerCase().includes(term)||(e.takenBy||'').toLowerCase().includes(term));
+  if(!matches.length){ searchDiv.innerHTML='<div class="log-empty">No results found.</div>'; return; }
+  searchDiv.innerHTML=`<div style="font-size:12px;color:var(--muted);margin-bottom:10px">${matches.length} result${matches.length===1?'':'s'} across all months</div>`+matches.map(entryHTML).join('');
+}
+
+// ── Export ──
+function exportCSV(){
+  const all=load(), entries=all[selectedMonth]||[];
+  if(!entries.length){ showToast('No entries to export'); return; }
+  const cols=['Location','Patient','Medication','Medication Notes','Boxes Received','Date Received','Received By','Location','PT Notified By','Appt Date 1','Appt Date 2','Appt Date 3','Boxes Taken Out','Boxes Remaining','Taken By','Date of Service','Sign-out Notes','Signed By','Signature Captured','Saved On'];
+  const rows=entries.map(e=>[
+    e.location||'',e.patient,e.med,e.medNotes||'',e.unitsReceived||'',fmt(e.dateReceived),e.receivedBy,e.location,
+    e.notifiedBy,fmt(e.apptDate1),fmt(e.apptDate2),fmt(e.apptDate3),
+    e.boxesTaken||'',e.boxesRemaining!==undefined?e.boxesRemaining:'',e.takenBy||'',fmt(e.dos)||'',e.signoutNotes||'',
+    e.signer,e.sigDataURL?'Yes':'No',fmt(e.savedOn)
+  ].map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(','));
+  const csv=[cols.join(','),...rows].join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=`pharmacy_${selectedMonth}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  showToast(`${monthLabel(selectedMonth)} exported ✓`);
+}
+
+function clearMonth(){
+  if(!confirm(`Clear all entries for ${monthLabel(selectedMonth)}?\n\nExport first if you need a record.`)) return;
+  const all=load(); delete all[selectedMonth]; save(all); updateStats(); renderLog();
+  showToast(`${monthLabel(selectedMonth)} cleared`);
+}
+
+// ── Submit ──
+function submitEntry(){
+  const patient=g('f-patient').value.trim();
+  const med=getDDVal('f-med');
+  const dateReceived=toISO(g('f-date-received').value);
+  const location=getDDVal('f-location-ph');
+  if(!location){ showToast('Please select a location'); return; }
+  if(!patient||!dateReceived){ showToast('Patient name & date received required'); return; }
+
+  const usedMonth=dateReceived.substring(0,7);
+  const boxesTaken=g('f-boxes-taken').value;
+  const entry={
+    location: getDDVal('f-location-ph'),
+    patient,
+    med: getDDVal('f-med'),
+    medNotes: getDDVal('f-med')==='Other' ? g('f-med-notes').value.trim() : '',
+    dateReceived,
+    unitsReceived: g('f-units-received').value,
+    receivedBy: g('f-received-by').value.trim(),
+    location: g('f-location').value.trim(),
+    notifiedBy: getDDVal('f-notified-by'),
+    apptDate1: toISO(g('f-appt-date-1').value),
+    apptDate2: toISO(g('f-appt-date-2').value),
+    apptDate3: toISO(g('f-appt-date-3').value),
+    boxesTaken: boxesTaken ? Number(boxesTaken) : '',
+    boxesRemaining: g('f-boxes-remaining').value !== '' ? Number(g('f-boxes-remaining').value) : '',
+    takenBy: g('f-taken-by').value.trim(),
+    dos: toISO(g('f-dos').value),
+    signoutNotes: g('f-signout-notes').value.trim(),
+    signer: g('f-signer').value.trim(),
+    sigDataURL: getSigDataURL(),
+    savedOn: today, monthKey: usedMonth, _id: Date.now()+'-'+Math.random().toString(36).substr(2,6)
+  };
+
+  const all=load();
+  if(!all[usedMonth]) all[usedMonth]=[];
+  all[usedMonth].push(entry);
+  save(all); updateStats();
+  // Cloud sync
+  const cloudEntry = {...entry, locationOfMeds: entry.location};
+  if(isOnline()){
+    cloudSave('Pharmacy', cloudEntry).then(ok=>{
+      if(!ok){ addToQueue(QUEUE_KEY_PH, 'save', 'Pharmacy', cloudEntry); }
+    });
+  } else {
+    addToQueue(QUEUE_KEY_PH, 'save', 'Pharmacy', cloudEntry);
+    showToast('Saved locally — will sync when online');
+  }
+
+  ['f-patient','f-received-by','f-location','f-signer','f-appt-date-1','f-appt-date-2','f-appt-date-3',
+   'f-med-notes','f-units-received','f-boxes-taken','f-boxes-remaining','f-taken-by','f-signout-notes'
+  ].forEach(id=>g(id).value='');
+  setDDVal('f-med','',['','Euflexxa','Hyalgan','Orthovisc','Supartz','Synvisc One','Xiaflex','Other']); setDDVal('f-notified-by','',['','Phone','VM','Text','LVM','Office','Other']); setDDVal('f-location-ph','',['','Temecula','Riverside','Corona']); 
+  
+  clearSig();
+  g('pane-form').scrollTop=0;
+}
+
+
+let editingId = null;
+
+function editEntry(id){
+  const all = load();
+  let entry = null;
+  for(const month of Object.values(all)){
+    entry = month.find(e=>e._id===id);
+    if(entry) break;
+  }
+  if(!entry) return;
+  editingId = id;
+  const eg = (eid) => document.getElementById(eid);
+  setDDVal('e-location-ph',entry.location||'',['','Temecula','Riverside','Corona']);
+  eg('e-patient').value = entry.patient||'';
+  setDDVal('e-med',entry.med||'',['','Euflexxa','Hyalgan','Orthovisc','Supartz','Synvisc One','Xiaflex','Other']);
+  eg('e-med-notes').value = entry.medNotes||'';
+  document.getElementById('e-med-notes-row').style.display=(entry.med||'')==='Other'?'flex':'none';
+  eg('e-units-received').value = entry.unitsReceived||'';
+  eg('e-date-received').value = fromISO(entry.dateReceived||'');
+  eg('e-received-by').value = entry.receivedBy||'';
+  eg('e-location').value = entry.location||'';
+  setDDVal('e-notified-by',entry.notifiedBy||'',['','Phone','VM','Text','LVM','Office','Other']);
+  eg('e-appt-date-1').value = fromISO(entry.apptDate1||'');
+  eg('e-appt-date-2').value = fromISO(entry.apptDate2||'');
+  eg('e-appt-date-3').value = fromISO(entry.apptDate3||'');
+  eg('e-boxes-taken').value = entry.boxesTaken||'';
+  eg('e-boxes-remaining').value = entry.boxesRemaining!==undefined&&entry.boxesRemaining!==''?entry.boxesRemaining:'';
+  eg('e-taken-by').value = entry.takenBy||'';
+  eg('e-dos').value = fromISO(entry.dos||'');
+  eg('e-signout-notes').value = entry.signoutNotes||'';
+  
+  g('edit-modal').style.display='block';
+  document.body.style.overflow='hidden';
+}
+
+function closeEdit(){
+  g('edit-modal').style.display='none';
+  document.body.style.overflow='';
+  editingId=null;
+}
+
+function saveEdit(){
+  if(!editingId) return;
+  const all=load();
+  for(const month of Object.keys(all)){
+    const idx=all[month].findIndex(e=>e._id===editingId);
+    if(idx>-1){
+      const eg=(eid)=>document.getElementById(eid);
+      const bt=eg('e-boxes-taken').value;
+      const br=eg('e-boxes-remaining').value;
+      all[month][idx] = {
+        ...all[month][idx],
+        location: getDDVal('e-location-ph'),
+        patient: eg('e-patient').value.trim(),
+        med: getDDVal('e-med'),
+        medNotes: getDDVal('e-med')==='Other'?eg('e-med-notes').value.trim():'',
+        unitsReceived: eg('e-units-received').value,
+        dateReceived: toISO(eg('e-date-received').value),
+        receivedBy: eg('e-received-by').value.trim(),
+        location: eg('e-location').value.trim(),
+        notifiedBy: getDDVal('e-notified-by'),
+        apptDate1: toISO(eg('e-appt-date-1').value),
+        apptDate2: toISO(eg('e-appt-date-2').value),
+        apptDate3: toISO(eg('e-appt-date-3').value),
+        boxesTaken: bt?Number(bt):'',
+        boxesRemaining: br!==''?Number(br):'',
+        takenBy: eg('e-taken-by').value.trim(),
+        dos: toISO(eg('e-dos').value),
+        signoutNotes: eg('e-signout-notes').value.trim(),
+      };
+      save(all);
+      const cloudUpdateEntry = {...all[month][idx], locationOfMeds: all[month][idx].location};
+      if(isOnline()){ cloudUpdate('Pharmacy', cloudUpdateEntry); }
+      else { addToQueue(QUEUE_KEY_PH, 'update', 'Pharmacy', cloudUpdateEntry); }
+      break;
+    }
+  }
+  closeEdit();
+  updateStats();
+  renderLog();
+  showToast('Entry updated ✓');
+}
+
+function deleteEntry(){
+  if(!confirm('Delete this entry? This cannot be undone.')) return;
+  const all=load();
+  for(const month of Object.keys(all)){
+    const idx=all[month].findIndex(e=>e._id===editingId);
+    if(idx>-1){
+      const deletedId = all[month][idx]._id;
+      all[month].splice(idx,1);
+      if(!all[month].length) delete all[month];
+      save(all);
+      if(isOnline()){ cloudDelete('Pharmacy', deletedId); }
+      else { addToQueue(QUEUE_KEY_PH, 'delete', 'Pharmacy', deletedId); }
+      break;
+    }
+  }
+  closeEdit();
+  updateStats();
+  renderLog();
+  showToast('Entry deleted');
+}
+
+
+function fmtDateInput(el){
+  let v = el.value.replace(/\D/g,'');
+  if(v.length>=3) v = v.substring(0,2)+'/'+v.substring(2);
+  if(v.length>=6) v = v.substring(0,5)+'/'+v.substring(5,9);
+  el.value = v;
+}
+function toISO(d){
+  if(!d) return '';
+  d = String(d).trim();
+  // Already ISO
+  if(/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+  // MM/DD/YYYY
+  if(/^\d{2}\/\d{2}\/\d{4}$/.test(d)){
+    const [m,dy,y]=d.split('/');
+    return `${y}-${m}-${dy}`;
+  }
+  // Partial — return empty so it doesn't store garbage
+  return '';
+}
+function fromISO(d){
+  if(!d) return '';
+  d = String(d).trim();
+  if(/^\d{2}\/\d{2}\/\d{4}$/.test(d)) return d;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(d)){
+    const [y,m,dy]=d.split('-');
+    return `${m}/${dy}/${y}`;
+  }
+  return '';
+}
+
+let ddCallback=null;
+function openDropdown(triggerId,options,currentVal,title,callback){
+  ddCallback=callback;
+  document.getElementById('dd-sheet-title').textContent=title;
+  const optContainer=document.getElementById('dd-options');
+  optContainer.innerHTML=options.map(o=>{
+    const val=typeof o==='object'?o.value:o;
+    const lbl=typeof o==='object'?o.label:o;
+    return `<div class="dd-option${val===currentVal?' selected':''}" onclick="selectDDOption(this,'${val.replace(/'/g,"\'")}')">${lbl||'Select...'}</div>`;
+  }).join('');
+  document.getElementById('dd-overlay').style.display='block';
+  const sel=optContainer.querySelector('.selected');
+  if(sel) setTimeout(()=>sel.scrollIntoView({block:'center'}),50);
+}
+function selectDDOption(el,val){
+  if(ddCallback) ddCallback(val);
+  closeDDOverlay();
+}
+function closeDDOverlay(){
+  document.getElementById('dd-overlay').style.display='none';
+  ddCallback=null;
+}
+function getDDVal(id){const el=document.getElementById(id+'-val');return el?el.dataset.value||'':'';}
+function setDDVal(id,val,options){
+  const el=document.getElementById(id+'-val');
+  if(!el)return;
+  if(!val){el.textContent='Select...';el.dataset.value='';el.className='dd-value placeholder';return;}
+  const opt=options.find(o=>(typeof o==='object'?o.value:o)===val);
+  el.textContent=opt?(typeof opt==='object'?opt.label:opt):val;
+  el.dataset.value=val;
+  el.className='dd-value';
+}
+
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwpJN3skXrXIA3-HB-1AHxlzir7ZVGKZxg7aRbW7Pk92NnkvozpZjsDzGa2lx-yZwx8Rw/exec';
+
+async function cloudSave(sheet, entry) {
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: {'Content-Type': 'text/plain'},
+      body: JSON.stringify({ action: 'saveEntry', sheet, entry })
+    });
+    const json = await res.json();
+    return json.success;
+  } catch(e) { return false; }
+}
+
+async function cloudUpdate(sheet, entry) {
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: {'Content-Type': 'text/plain'},
+      body: JSON.stringify({ action: 'updateEntry', sheet, entry })
+    });
+    const json = await res.json();
+    return json.success;
+  } catch(e) { return false; }
+}
+
+async function cloudDelete(sheet, id) {
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: {'Content-Type': 'text/plain'},
+      body: JSON.stringify({ action: 'deleteEntry', sheet, id })
+    });
+    const json = await res.json();
+    return json.success;
+  } catch(e) { return false; }
+}
+
+function isOnline() { return navigator.onLine; }
+
+// ── Offline Queue System ──────────────────────────────────────────
+const QUEUE_KEY_BB = 'ossm_queue_bb';
+const QUEUE_KEY_PH = 'ossm_queue_ph';
+
+function getQueue(qKey){ try{ return JSON.parse(localStorage.getItem(qKey)||'[]'); }catch(e){ return []; } }
+function saveQueue(qKey, q){ localStorage.setItem(qKey, JSON.stringify(q)); }
+
+function addToQueue(qKey, action, sheet, payload){
+  const q = getQueue(qKey);
+  q.push({ action, sheet, payload, queuedAt: new Date().toISOString() });
+  saveQueue(qKey, q);
+  updateQueueBanner(qKey);
+}
+
+function removeFromQueue(qKey, index){
+  const q = getQueue(qKey);
+  q.splice(index, 1);
+  saveQueue(qKey, q);
+  updateQueueBanner(qKey);
+}
+
+function updateQueueBanner(qKey){
+  const bannerId = qKey === QUEUE_KEY_BB ? 'queue-banner-bb' : 'queue-banner-ph';
+  const banner = document.getElementById(bannerId);
+  if(!banner) return;
+  const q = getQueue(qKey);
+  const pending = q.length;
+  if(pending > 0){
+    banner.style.display = 'flex';
+    banner.querySelector('.queue-count').textContent = pending + ' entr' + (pending===1?'y':'ies') + ' waiting to sync';
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+async function flushQueue(qKey){
+  const q = getQueue(qKey);
+  if(!q.length || !isOnline()) return;
+  
+  const banner = document.getElementById(qKey === QUEUE_KEY_BB ? 'queue-banner-bb' : 'queue-banner-ph');
+  if(banner) banner.querySelector('.queue-count').textContent = 'Syncing...';
+
+  let remaining = [...q];
+  let failed = [];
+
+  for(const item of remaining){
+    try {
+      let ok = false;
+      if(item.action === 'save'){
+        ok = await cloudSave(item.sheet, item.payload);
+      } else if(item.action === 'update'){
+        ok = await cloudUpdate(item.sheet, item.payload);
+      } else if(item.action === 'delete'){
+        ok = await cloudDelete(item.sheet, item.payload);
+      }
+      if(!ok) failed.push(item);
+    } catch(e){
+      failed.push(item);
+    }
+  }
+
+  saveQueue(qKey, failed);
+  updateQueueBanner(qKey);
+  
+  if(failed.length === 0 && remaining.length > 0){
+    showToast('✓ ' + remaining.length + ' entr' + (remaining.length===1?'y':'ies') + ' synced to Google Sheets');
+  } else if(failed.length > 0){
+    showToast(failed.length + ' entries still pending — will retry');
+  }
+}
+
+// Auto-flush when coming back online
+window.addEventListener('online', function(){
+  updateSyncStatus();
+  setTimeout(()=>{ flushQueue(QUEUE_KEY_BB); flushQueue(QUEUE_KEY_PH); }, 1000);
+});
+
+// Flush on load if online
+window.addEventListener('load', function(){
+  setTimeout(()=>{
+    if(isOnline()){
+      flushQueue(QUEUE_KEY_BB);
+      flushQueue(QUEUE_KEY_PH);
+    }
+    updateQueueBanner(QUEUE_KEY_BB);
+    updateQueueBanner(QUEUE_KEY_PH);
+  }, 1500);
+});
+
+// ── Cloud-first log loading ──────────────────────────────────────
+let cloudCache = {};
+let cloudCacheTime = 0;
+
+async function loadFromCloud(){
+  if(!isOnline()) return false;
+  try {
+    document.getElementById('log-loading').style.display='block';
+    const res = await fetch(SCRIPT_URL + '?action=getEntries&sheet=Pharmacy', {redirect:'follow'});
+    const json = await res.json();
+    if(!json.success) return false;
+
+    const newCache = {};
+    json.entries.forEach(row => {
+      const entry = {
+        _id:          row['Entry ID']||'',
+        location:     row['Location']||'',
+        patient:      row['Patient Name']||'',
+        med:          row['Medication']||'',
+        medNotes:     row['Medication Notes']||'',
+        unitsReceived:row['Boxes Received']||'',
+        dateReceived: row['Date Received']||'',
+        receivedBy:   row['Received By']||'',
+        location2:    row['Location of Meds']||'',
+        notifiedBy:   row['PT Notified By']||'',
+        apptDate1:    row['Appt Date 1']||'',
+        apptDate2:    row['Appt Date 2']||'',
+        apptDate3:    row['Appt Date 3']||'',
+        boxesTaken:   row['Boxes Taken']||'',
+        boxesRemaining:row['Boxes Remaining']||'',
+        takenBy:      row['Taken By']||'',
+        dos:          row['Date of Service']||'',
+        signoutNotes: row['Sign-out Notes']||'',
+        signer:       row['Signed By']||'',
+        sigDataURL:   row['Signature Captured']==='Yes' ? 'yes' : '',
+        savedOn:      row['Saved On']||'',
+      };
+      // Normalise all date fields from sheet
+      ['dateReceived','dateUsed','dob','lotExp','apptDate1','apptDate2','apptDate3','dos','savedOn','dateOrdered'].forEach(f=>{
+        if(entry[f]) entry[f] = normaliseDate(entry[f]);
+      });
+      const dateStr = entry.dateReceived || entry.savedOn || '';
+      const monthKey = dateStr.length >= 7 ? dateStr.substring(0,7) : currentMonthKey;
+      if(!newCache[monthKey]) newCache[monthKey] = [];
+      newCache[monthKey].push(entry);
+    });
+
+    cloudCache = newCache;
+    cloudCacheTime = Date.now();
+
+    // Don't overwrite local — cloud is display only
+    return true;
+  } catch(e){
+    console.warn('Cloud load failed:', e);
+    return false;
+  } finally {
+    document.getElementById('log-loading').style.display='none';
+  }
+}
+
+function getCloudOrLocal(){
+  if(cloudCacheTime && (Date.now()-cloudCacheTime) < 30000 && Object.keys(cloudCache).length){
+    return cloudCache;
+  }
+  return load();
+}
+function updateSyncStatus(){
+  const el=document.getElementById('sync-status');
+  if(!el) return;
+  if(navigator.onLine){ el.textContent='● Live'; el.style.color='#27AE60'; }
+  else { el.textContent='● Offline'; el.style.color='#C0392B'; }
+}
+window.addEventListener('online', updateSyncStatus);
+window.addEventListener('offline', updateSyncStatus);
+setTimeout(updateSyncStatus, 500);
+
+
+function showSuccess(patientName, med){
+  const sub = document.getElementById('success-sub');
+  const medName = med && med !== '' ? med : null;
+  if(patientName && medName){
+    sub.textContent = patientName + ' — ' + medName + ' has been added to the log.';
+  } else if(patientName){
+    sub.textContent = patientName + ' has been added to the log.';
+  } else {
+    sub.textContent = 'The entry has been added to the log.';
+  }
+  document.getElementById('success-overlay').classList.add('show');
+}
+
+function closeSuccess(){
+  document.getElementById('success-overlay').classList.remove('show');
+}
+
+function goToLog(){
+  closeSuccess();
+  // Switch to log tab
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab')[1].classList.add('active');
+  g('pane-log').classList.add('active');
+  renderLog();
+}
+function showToast(msg){ const t=g('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+
+updateStats();
+</script>
+
+<!-- Edit modal -->
+<div id="edit-modal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.45)">
+  <div style="position:absolute;bottom:0;left:0;right:0;background:var(--card);border-radius:18px 18px 0 0;padding:20px 16px 36px;max-height:85vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <span style="font-size:17px;font-weight:600">Edit Entry</span>
+      <button onclick="closeEdit()" style="font-size:15px;color:var(--muted);background:none;border:none;cursor:pointer;padding:4px 8px">✕ Close</button>
+    </div>
+
+    <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin:0 0 8px 2px">Patient</div>
+    <div style="background:var(--bg);border-radius:var(--radius-sm);border:0.5px solid var(--border);overflow:hidden;margin-bottom:14px">
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border);cursor:pointer" onclick="openDropdown('e-location-ph',[{value:'',label:'Select...'},{value:'Temecula',label:'Temecula'},{value:'Riverside',label:'Riverside'},{value:'Corona',label:'Corona'}],getDDVal('e-location-ph'),'Location',function(v){setDDVal('e-location-ph',v,['','Temecula','Riverside','Corona']);})">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0;pointer-events:none">Location</label>
+        <span id="e-location-ph-val" class="dd-value placeholder" data-value="">Select...</span><span class="dd-arrow">›</span>
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0">Patient name</label>
+        <input type="text" id="e-patient" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0">
+      </div>
+    </div>
+
+    <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin:0 0 8px 2px">Medication</div>
+    <div style="background:var(--bg);border-radius:var(--radius-sm);border:0.5px solid var(--border);overflow:hidden;margin-bottom:14px">
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border);cursor:pointer" onclick="openDropdown('e-med',['','Euflexxa','Hyalgan','Orthovisc','Supartz','Synvisc One','Xiaflex','Other'],getDDVal('e-med'),'Medication',function(v){setDDVal('e-med',v,['','Euflexxa','Hyalgan','Orthovisc','Supartz','Synvisc One','Xiaflex','Other']);document.getElementById('e-med-notes-row').style.display=v==='Other'?'flex':'none';if(v!=='Other')document.getElementById('e-med-notes').value='';})">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0;pointer-events:none">Medication</label>
+        <span id="e-med-val" class="dd-value placeholder" data-value="">Select...</span><span class="dd-arrow">›</span>
+      </div>
+      <div id="e-med-notes-row" style="display:none;align-items:flex-start;padding:12px 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0;padding-top:3px">Med name</label>
+        <textarea id="e-med-notes" style="flex:1;padding-left:10px;min-height:44px;border:none;outline:none;font-size:14px;background:transparent;font-family:inherit;resize:none;line-height:1.5"></textarea>
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0">Boxes received</label>
+        <input type="number" id="e-units-received" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0" min="1" inputmode="numeric">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0">Date received</label>
+        <input type="text" id="e-date-received" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0">Received by</label>
+        <input type="text" id="e-received-by" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0">Location</label>
+        <input type="text" id="e-location" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border);cursor:pointer" onclick="openDropdown('e-notified-by',['','Phone','VM','Text','LVM','Office','Other'],getDDVal('e-notified-by'),'PT Notified By',function(v){setDDVal('e-notified-by',v,['','Phone','VM','Text','LVM','Office','Other']);})">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0;pointer-events:none">PT notified by</label>
+        <span id="e-notified-by-val" class="dd-value placeholder" data-value="">Select...</span><span class="dd-arrow">›</span>
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0">Appt date 1</label>
+        <input type="text" id="e-appt-date-1" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0">Appt date 2</label>
+        <input type="text" id="e-appt-date-2" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0">Appt date 3</label>
+        <input type="text" id="e-appt-date-3" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0">
+      </div>
+    </div>
+
+    <div style="font-size:11px;font-weight:600;color:var(--orange);text-transform:uppercase;letter-spacing:0.5px;margin:0 0 8px 2px">Sign-out</div>
+    <div style="background:var(--bg);border-radius:var(--radius-sm);border:0.5px solid #E8C4A0;overflow:hidden;margin-bottom:14px">
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0">Boxes taken</label>
+        <input type="number" id="e-boxes-taken" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0" min="1" inputmode="numeric">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0">Boxes remaining</label>
+        <input type="number" id="e-boxes-remaining" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0" min="0" inputmode="numeric">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0">Taken by</label>
+        <input type="text" id="e-taken-by" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0">Date of service</label>
+        <input type="text" id="e-dos" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0">
+      </div>
+      <div style="display:flex;align-items:flex-start;min-height:48px;padding:12px 14px">
+        <label style="font-size:14px;min-width:120px;flex-shrink:0;padding-top:3px">Notes</label>
+        <textarea id="e-signout-notes" style="flex:1;padding-left:10px;min-height:44px;border:none;outline:none;font-size:14px;background:transparent;font-family:inherit;resize:none;line-height:1.5"></textarea>
+      </div>
+    </div>
+
+    <button onclick="saveEdit()" style="width:100%;padding:15px;font-size:16px;font-weight:600;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);cursor:pointer;margin-bottom:8px">Save changes</button>
+    <button onclick="deleteEntry()" style="width:100%;padding:12px;font-size:14px;font-weight:500;background:none;color:var(--danger);border:0.5px solid var(--border);border-radius:var(--radius);cursor:pointer">Delete this entry</button>
+  </div>
+</div>
+
+<div id="dd-overlay" class="dd-overlay" onclick="closeDDOverlay()">
+  <div id="dd-sheet" class="dd-sheet" onclick="event.stopPropagation()">
+    <div class="dd-sheet-header"><span id="dd-sheet-title" class="dd-sheet-title"></span><button class="dd-sheet-cancel" onclick="closeDDOverlay()">Cancel</button></div>
+    <div id="dd-options" class="dd-options"></div>
+  </div>
+</div>
+
+<!-- Success overlay -->
+<div id="success-overlay" class="success-overlay">
+  <div class="success-card">
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="success-title">Entry Saved!</div>
+    <div class="success-sub" id="success-sub">The entry has been added to the log.</div>
+    <button class="success-btn" onclick="goToLog()">View in Log</button>
+    <button class="success-btn-ghost" onclick="closeSuccess()">Add Another Entry</button>
+  </div>
+</div>
+
+</body>
+</html>
