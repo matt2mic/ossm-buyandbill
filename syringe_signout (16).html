@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Buy & Bill">
+<title>Buy &amp; Bill — ONE Orthopaedics</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#F5F5F7;--card:#fff;--border:#E0E0E5;
+  --text:#1C1C1E;--muted:#6E6E73;--hint:#AEAEB2;
+  --danger:#C0392B;
+  --radius:14px;--radius-sm:10px;
+  --accent:#185FA5;--accent-dark:#0C447C;--accent-light:#E6F1FB;
+}
+html,body{height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;color:var(--text);font-size:16px;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;overflow:hidden}
+
+/* Header */
+.header{background:var(--card);border-bottom:0.5px solid var(--border);padding:12px 16px 10px;flex-shrink:0}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.header-top h1{font-size:17px;font-weight:600;letter-spacing:-0.3px}
+.header-top p{font-size:11px;color:var(--muted)}
+.pill{font-size:12px;font-weight:600;padding:5px 11px;border-radius:20px;background:var(--accent-light);color:var(--accent-dark)}
+
+/* Product selector */
+
+/* Stats */
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--card);border-bottom:0.5px solid var(--border);flex-shrink:0}
+.stat{padding:9px 0;text-align:center;border-right:0.5px solid var(--border)}
+.stat:last-child{border-right:none}
+.stat-num{font-size:19px;font-weight:600}
+.stat-lbl{font-size:10px;color:var(--muted);margin-top:1px}
+
+/* Tabs */
+.tabs{display:flex;background:var(--card);border-bottom:0.5px solid var(--border);flex-shrink:0}
+.tab{flex:1;padding:10px 0;text-align:center;font-size:14px;font-weight:500;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pane{display:none;padding:16px}
+.pane.active{display:block}
+
+/* Form */
+.section-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin:0 0 8px 4px}
+.form-group{background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);overflow:hidden;margin-bottom:18px}
+.field{display:flex;align-items:center;min-height:50px;padding:0 16px;border-bottom:0.5px solid var(--border)}
+.field:last-child{border-bottom:none}
+.field label{font-size:14px;color:var(--text);min-width:130px;flex-shrink:0}
+.field input,.field select{flex:1;border:none;outline:none;font-size:14px;color:var(--text);background:transparent;text-align:right;font-family:inherit;padding:14px 0;min-width:0}
+.field select{-webkit-appearance:none}
+.field input::placeholder{color:var(--hint)}
+.field input[type="text"]{text-transform:uppercase}
+textarea{width:100%;border:none;outline:none;font-size:14px;color:var(--text);background:transparent;font-family:inherit;resize:none;line-height:1.5}
+
+.btn-save{width:100%;padding:16px;font-size:17px;font-weight:600;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);cursor:pointer;margin-bottom:32px}
+.btn-save:active{background:var(--accent-dark);transform:scale(0.99)}
+
+/* Month bar */
+.month-bar{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;scrollbar-width:none}
+.month-bar::-webkit-scrollbar{display:none}
+.month-btn{flex-shrink:0;padding:7px 14px;font-size:13px;font-weight:500;border-radius:20px;border:0.5px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;white-space:nowrap}
+.month-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.month-btn.current{border-color:var(--accent);color:var(--accent)}
+
+/* Log toolbar */
+.log-toolbar{display:flex;gap:10px;margin-bottom:14px}
+.btn-export{flex:1;padding:13px;font-size:15px;font-weight:600;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.btn-export:active{background:var(--accent-dark);transform:scale(0.99)}
+.btn-export svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.btn-clear{padding:13px 18px;font-size:15px;font-weight:500;background:var(--card);color:var(--danger);border:0.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer}
+.btn-clear:active{background:#FFF0F0}
+
+.log-empty{text-align:center;padding:48px 20px;color:var(--muted);font-size:15px;line-height:1.6}
+.entry{background:var(--card);border-radius:var(--radius-sm);border:0.5px solid var(--border);padding:13px 16px;margin-bottom:10px}
+.entry-row1{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.entry-name{font-size:15px;font-weight:600}
+.entry-date{font-size:12px;color:var(--muted)}
+.entry-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.chip{font-size:11px;background:#F0F0F5;color:var(--muted);border-radius:6px;padding:3px 8px}
+.chip.hl{background:var(--accent-light);color:var(--accent-dark)}
+.entry-sigs{font-size:12px;color:var(--muted);display:flex;gap:12px}
+.sig-badge{font-weight:600;color:var(--text)}
+
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:#1C1C1E;color:#fff;padding:11px 22px;border-radius:20px;font-size:14px;font-weight:500;opacity:0;transition:all 0.25s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Custom dropdown */
+.dd-field{display:flex;align-items:center;min-height:50px;padding:0 16px;border-bottom:0.5px solid var(--border);cursor:pointer}
+.dd-field:last-child{border-bottom:none}
+.dd-label{font-size:14px;color:var(--text);min-width:130px;flex-shrink:0}
+.dd-value{flex:1;font-size:14px;text-align:right;color:var(--text);padding:14px 0}
+.dd-value.placeholder{color:var(--hint)}
+.dd-arrow{margin-left:6px;color:var(--hint);font-size:12px;flex-shrink:0}
+
+/* Dropdown sheet */
+.dd-overlay{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.4)}
+.dd-sheet{position:absolute;bottom:0;left:0;right:0;background:var(--card);border-radius:18px 18px 0 0;overflow:hidden;max-height:60vh;display:flex;flex-direction:column}
+.dd-sheet-header{padding:14px 16px 10px;border-bottom:0.5px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.dd-sheet-title{font-size:16px;font-weight:600;color:var(--text)}
+.dd-sheet-cancel{font-size:15px;color:var(--accent);background:none;border:none;cursor:pointer;padding:4px 0}
+.dd-options{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dd-option{padding:16px;font-size:16px;color:var(--text);border-bottom:0.5px solid var(--border);cursor:pointer}
+.dd-option:last-child{border-bottom:none}
+.dd-option:active{background:var(--bg)}
+.dd-option.selected{color:var(--accent);font-weight:600}
+.dd-option.selected::after{content:" ✓";float:right}
+
+.queue-banner{display:none;align-items:center;gap:8px;background:#FFF3CD;border:1px solid #F0C040;padding:9px 14px;margin:8px 12px 0;border-radius:var(--radius-sm);flex-shrink:0}
+.queue-banner svg{flex-shrink:0;width:16px;height:16px}
+.queue-count{font-size:13px;font-weight:500;color:#7A5F00;flex:1}
+.queue-retry{font-size:13px;font-weight:600;color:#C8601A;background:none;border:none;cursor:pointer;padding:0}
+
+/* Success confirmation overlay */
+.success-overlay{display:none;position:fixed;inset:0;z-index:250;background:rgba(0,0,0,0.5);align-items:center;justify-content:center}
+.success-overlay.show{display:flex}
+.success-card{background:var(--card);border-radius:var(--radius);padding:28px 24px;text-align:center;width:80%;max-width:320px;box-shadow:0 10px 40px rgba(0,0,0,0.2)}
+.success-icon{width:60px;height:60px;background:var(--accent-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.success-icon svg{width:32px;height:32px;stroke:var(--accent);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.success-title{font-size:18px;font-weight:600;color:var(--text);margin-bottom:6px}
+.success-sub{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.5}
+.success-btn{width:100%;padding:13px;font-size:15px;font-weight:600;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;margin-bottom:8px}
+.success-btn-ghost{width:100%;padding:11px;font-size:14px;font-weight:500;background:none;color:var(--muted);border:0.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>Buy &amp; Bill</h1>
+      <p>ONE Orthopaedics, PC &nbsp;<span id="sync-status" style="font-size:11px;color:var(--accent)">● Live</span></p>
+    </div>
+    <div class="pill" id="entry-count">0 entries</div>
+  </div>
+  <div onclick="openProductDropdown()" style="display:flex;align-items:center;background:var(--bg);border:1.5px solid var(--accent);border-radius:10px;padding:10px 14px;cursor:pointer;margin-top:2px">
+    <span style="font-size:13px;color:var(--muted);margin-right:8px;flex-shrink:0">Product:</span>
+    <span id="product-display" style="font-size:15px;font-weight:600;color:var(--accent);flex:1">Ortho Visc</span>
+    <span style="font-size:16px;color:var(--accent)">›</span>
+  </div>
+</div>
+<div id="queue-banner-bb" class="queue-banner">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#C8601A" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+  <span class="queue-count"></span>
+  <button class="queue-retry" onclick="flushQueue(QUEUE_KEY_BB)">Sync now</button>
+</div>
+<div class="stats">
+  <div class="stat"><div class="stat-num" id="s-today">0</div><div class="stat-lbl">Today</div></div>
+  <div class="stat"><div class="stat-num" id="s-month">0</div><div class="stat-lbl">This month</div></div>
+  <div class="stat"><div class="stat-num" id="s-total">0</div><div class="stat-lbl">All time</div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" id="tab-form" onclick="switchTab('form',this)">New entry</button>
+  <button class="tab" id="tab-log" onclick="switchTab('log',this)">Log history</button>
+</div>
+
+<div class="content">
+
+  <div class="pane active" id="pane-form">
+    <div class="section-label" style="margin-top:4px">Order info</div>
+    <div class="form-group">
+      <div class="field"><label>Date ordered</label><input type="text" id="f-date-ordered" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;color:var(--text);background:transparent;text-align:right;font-family:inherit;padding:14px 0;min-width:0"></div>
+      <div class="field"><label>Qty ordered</label><input type="number" id="f-qty" placeholder="—" min="1" inputmode="numeric"></div>
+      <div class="field"><label>Date received</label><input type="text" id="f-date-received" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;color:var(--text);background:transparent;text-align:right;font-family:inherit;padding:14px 0;min-width:0"></div>
+      <div class="field"><label># of boxes</label><input type="number" id="f-boxes" placeholder="—" min="1" inputmode="numeric"></div>
+    </div>
+
+    <div class="section-label">Patient</div>
+    <div class="form-group">
+      <div class="dd-field" onclick="openDropdown('f-location-bb',[{value:'',label:'Select...'},{value:'Temecula',label:'Temecula'},{value:'Riverside',label:'Riverside'},{value:'Corona',label:'Corona'}],getDDVal('f-location-bb'),'Location',function(v){setDDVal('f-location-bb',v,[{value:'',label:'Select...'},{value:'Temecula',label:'Temecula'},{value:'Riverside',label:'Riverside'},{value:'Corona',label:'Corona'}]);})"><span class="dd-label">Location</span><span id="f-location-bb-val" class="dd-value placeholder" data-value="">Select...</span><span class="dd-arrow">›</span></div>
+      <div class="field"><label>Patient name</label><input type="text" id="f-patient" placeholder="Last, First" style="text-transform:capitalize"></div>
+      <div class="field"><label>Patient DOB</label><input type="text" id="f-dob" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;color:var(--text);background:transparent;text-align:right;font-family:inherit;padding:14px 0;min-width:0"></div>
+      <div class="field"><label>Date used</label><input type="text" id="f-date-used" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;color:var(--text);background:transparent;text-align:right;font-family:inherit;padding:14px 0;min-width:0"></div>
+      <div class="field" style="align-items:flex-start;padding:12px 16px">
+        <label style="padding-top:3px;min-width:130px;flex-shrink:0">Treatment notes</label>
+        <textarea id="f-treatment-notes" placeholder="e.g. injection site, dosage notes, patient reaction..." style="flex:1;padding-left:12px;min-height:64px;border:none;outline:none;font-size:14px;color:var(--text);background:transparent;font-family:inherit;resize:none;line-height:1.5"></textarea>
+      </div>
+    </div>
+
+    <div class="section-label">Product</div>
+    <div class="form-group">
+      <div class="field"><label>Boxes dispensed</label><input type="number" id="f-boxes-dispensed" placeholder="—" min="1" inputmode="numeric"></div>
+      <div class="field"><label>Lot number</label><input type="text" id="f-lot-number" placeholder="e.g. 12345A" style="flex:1;border:none;outline:none;font-size:14px;color:var(--text);background:transparent;text-align:right;font-family:inherit;padding:14px 0;min-width:0"></div>
+      <div class="field"><label>Lot expiration</label><input type="text" id="f-lot-exp" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;color:var(--text);background:transparent;text-align:right;font-family:inherit;padding:14px 0;min-width:0"></div>
+      <div class="dd-field" onclick="openDropdown('f-payment',['','Insurance','Cash','Credit card','Other'],getDDVal('f-payment'),'Payment Method',function(v){setDDVal('f-payment',v,['','Insurance','Cash','Credit card','Other']);togglePaymentNotes(v)})"><span class="dd-label">Payment method</span><span id="f-payment-val" class="dd-value placeholder" data-value="">Select...</span><span class="dd-arrow">›</span></div>
+      <div class="field" id="payment-notes-field" style="display:none;align-items:flex-start;padding:12px 16px">
+        <label style="padding-top:3px">Notes</label>
+        <textarea id="f-payment-notes" placeholder="Describe payment method..." style="flex:1;padding-left:12px;min-height:64px"></textarea>
+      </div>
+    </div>
+
+    <div class="section-label">Sign-off</div>
+    <div class="form-group">
+      <div class="field"><label>MD initial</label><input type="text" id="f-md" placeholder="e.g. MR" maxlength="5"></div>
+      <div class="field"><label>MA initial</label><input type="text" id="f-ma" placeholder="e.g. JS" maxlength="5"></div>
+    </div>
+
+    <button class="btn-save" onclick="submitEntry()">Save entry</button>
+  </div>
+
+  <div class="pane" id="pane-log">
+    <div id="log-loading" style="display:none;text-align:center;padding:20px;font-size:14px;color:var(--muted)">⏳ Loading latest entries...</div>
+
+    <!-- All Products toggle -->
+    <div style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:var(--radius-sm);border:0.5px solid var(--border);padding:11px 14px;margin-bottom:12px">
+      <span style="font-size:14px;font-weight:500">All products view</span>
+      <button id="all-toggle" onclick="toggleAllProducts()" style="padding:6px 14px;font-size:13px;font-weight:600;border-radius:20px;border:1.5px solid var(--border);background:var(--bg);color:var(--muted);cursor:pointer">Off</button>
+    </div>
+
+    <div style="position:relative;margin-bottom:12px">
+      <svg style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;pointer-events:none" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search-input" placeholder="Search by name, DOB, MD, or MA..." oninput="onSearch(this.value)" style="width:100%;padding:12px 12px 12px 36px;font-size:15px;border:0.5px solid var(--border);border-radius:var(--radius-sm);background:var(--card);color:var(--text);font-family:inherit;outline:none">
+    </div>
+    <div id="search-results" style="display:none"></div>
+    <div id="month-section">
+    <div class="month-bar" id="month-bar"></div>
+    <div class="log-toolbar">
+      <button onclick="renderLog()" style="padding:13px 14px;font-size:15px;font-weight:500;background:var(--card);color:var(--accent);border:0.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;flex-shrink:0">↻</button>
+      <button class="btn-export" id="export-btn" onclick="exportCSV()">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span id="export-label">Export month</span>
+      </button>
+      <button class="btn-clear" id="clear-btn" onclick="clearMonth()" style="">Clear</button>
+    </div>
+    <div id="log-list"></div>
+    </div><!-- end month-section -->
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE = 'ossm_injection_v1';
+const nowD = new Date();
+const today = nowD.toISOString().split('T')[0];
+const currentMonthKey = today.substring(0,7);
+
+let activeProduct = 'orthovisc';
+let selectedMonth = currentMonthKey;
+
+const PRODUCT_LABELS = {orthovisc:'Ortho Visc', gelsyn3:'Gelsyn-3', euflexxa:'Euflexxa', supartzfx:'Supartz FX', hyalgan:'Hyalgan'};
+const PRODUCT_COLORS = {orthovisc:{accent:'#185FA5',light:'#E6F1FB',dark:'#0C447C'}, gelsyn3:{accent:'#1A7A4A',light:'#E1F5EE',dark:'#0F5233'}, euflexxa:{accent:'#7B3FA0',light:'#F0E8FA',dark:'#4E2266'}, supartzfx:{accent:'#A0521A',light:'#FAF0E1',dark:'#6B3410'}, hyalgan:{accent:'#1A6B7A',light:'#E1F2F5',dark:'#0F3F4A'}};
+
+function setAccent(p){
+  const c = PRODUCT_COLORS[p];
+  document.documentElement.style.setProperty('--accent', c.accent);
+  document.documentElement.style.setProperty('--accent-dark', c.dark);
+  document.documentElement.style.setProperty('--accent-light', c.light);
+}
+
+function load(){ try{ return JSON.parse(localStorage.getItem(STORE)||'{}'); }catch(e){ return {}; } }
+function save(data){ localStorage.setItem(STORE, JSON.stringify(data)); }
+function g(id){ return document.getElementById(id); }
+
+function normaliseDate(d){
+  if(!d) return '';
+  d = String(d).trim();
+  // Already ISO YYYY-MM-DD
+  if(/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+  // MM/DD/YYYY
+  if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(d)){
+    const p=d.split('/');
+    return p[2]+'-'+p[0].padStart(2,'0')+'-'+p[1].padStart(2,'0');
+  }
+  // Google Sheets date serial or other — try parsing
+  const parsed = new Date(d);
+  if(!isNaN(parsed.getTime())){
+    return parsed.toISOString().split('T')[0];
+  }
+  return '';
+}
+function fmt(d){
+  if(!d||d==='undefined'||d==='null') return '';
+  d = String(d).trim();
+  if(/^\d{2}\/\d{2}\/\d{4}$/.test(d)) return d;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(d)){
+    const [y,m,dy]=d.split('-'); return `${m}/${dy}/${y}`;
+  }
+  return d;
+}
+function monthLabel(k){ const [y,m]=k.split('-'); return new Date(y,m-1,1).toLocaleDateString('en-US',{month:'short',year:'numeric'}); }
+
+function getProductData(p){
+  const all = load(); return all[p]||{};
+}
+function saveProductData(p, pdata){
+  const all = load(); all[p]=pdata; save(all);
+}
+
+function selectProduct(p){
+  activeProduct = p;
+  selectedMonth = currentMonthKey;
+  setAccent(p);
+  // Update header display
+  const display = g('product-display');
+  if(display){
+    display.textContent = PRODUCT_LABELS[p]||p;
+    display.style.color = 'var(--accent)';
+    display.parentElement.style.borderColor = 'var(--accent)';
+  }
+  updateStats();
+  const logActive = g('pane-log').classList.contains('active');
+  if(logActive) renderLog();
+}
+
+function openProductDropdown(){
+  const opts = Object.keys(PRODUCT_LABELS).map(k=>({value:k, label:PRODUCT_LABELS[k]}));
+  openDropdown('product', opts, activeProduct, 'Select Product', function(v){
+    selectProduct(v);
+  });
+}
+
+function togglePaymentNotes(val){
+  g('payment-notes-field').style.display = val==='Other'?'flex':'none';
+  if(val!=='Other') g('f-payment-notes').value='';
+}
+
+function switchTab(name, btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  g('pane-'+name).classList.add('active');
+  if(name==='log'){ renderLog(); }
+}
+
+function updateStats(){
+  let entries, thisMonth;
+  if(allProductsMode){
+    // All products combined
+    const allData = load();
+    entries = Object.keys(PRODUCT_LABELS).flatMap(prod =>
+      Object.values(allData[prod]||{}).flat()
+    );
+    thisMonth = Object.keys(PRODUCT_LABELS).flatMap(prod =>
+      (allData[prod]||{})[currentMonthKey]||[]
+    );
+  } else {
+    // Just the active product
+    const pdata = getCloudOrLocal(activeProduct);
+    entries = Object.values(pdata).flat();
+    thisMonth = pdata[currentMonthKey]||[];
+  }
+  g('s-total').textContent = entries.length;
+  g('s-today').textContent = entries.filter(e=>e.dateUsed===today).length;
+  g('s-month').textContent = thisMonth.length;
+  const n = entries.length;
+  g('entry-count').textContent = n+(n===1?' entry':' entries');
+}
+
+function renderMonthBar(){
+  const keys = allProductsMode ? getAllMonthKeys() : (() => {
+    const pdata = getCloudOrLocal(activeProduct);
+    const k = Object.keys(pdata).sort().reverse();
+    if(!k.includes(currentMonthKey)) k.unshift(currentMonthKey);
+    return k;
+  })();
+  g('month-bar').innerHTML = keys.map(k=>`
+    <button class="month-btn ${k===selectedMonth?'active':''} ${k===currentMonthKey&&k!==selectedMonth?'current':''}"
+      style="${k===selectedMonth&&allProductsMode?'background:#4A5568;border-color:#4A5568;color:#fff':''}"
+      onclick="selectMonth('${k}')">${monthLabel(k)}${k===currentMonthKey?'  ★':''}</button>
+  `).join('');
+}
+
+function selectMonth(key){
+  selectedMonth=key; renderMonthBar(); renderEntries();
+}
+
+function renderEntries(){
+  const list = g('log-list');
+  if(allProductsMode){
+    const entries = getAllProductsEntries(selectedMonth);
+    if(!entries.length){ list.innerHTML=`<div class="log-empty">No entries across any product for ${monthLabel(selectedMonth)}.</div>`; return; }
+    list.innerHTML=`<div style="font-size:12px;color:var(--muted);margin-bottom:10px">${entries.length} entr${entries.length===1?'y':'ies'} across all products</div>`+entries.map(e=>entryCard(e,e._product)).join('');
+    return;
+  }
+  const pdata = getCloudOrLocal(activeProduct);
+  const entries = (pdata[selectedMonth]||[]).slice().reverse();
+  if(!entries.length){
+    list.innerHTML=`<div class="log-empty">${selectedMonth===currentMonthKey?'No entries yet this month.<br>Use New entry to get started.':'No entries for '+monthLabel(selectedMonth)+'.'}</div>`;
+    return;
+  }
+  list.innerHTML=entries.map(e=>entryCard(e,null)).join('');
+}
+
+
+function onSearch(q){
+  const term = q.trim().toLowerCase();
+  const searchDiv = g('search-results');
+  const monthSection = g('month-section');
+  if(!term){ searchDiv.style.display='none'; monthSection.style.display='block'; return; }
+  searchDiv.style.display='block'; monthSection.style.display='none';
+  const all = load();
+  const pdata = all[activeProduct]||{};
+  const allEntries = Object.values(pdata).flat().reverse();
+  const matches = allEntries.filter(e=>{
+    const dob = (e.dob||'').toLowerCase();
+    const fmtDob = fmt(e.dob).toLowerCase();
+    const md = (e.md||'').toLowerCase();
+    const ma = (e.ma||'').toLowerCase();
+    const patientName = (e.patient||'').toLowerCase();
+    return patientName.includes(term)||dob.includes(term)||fmtDob.includes(term)||md.includes(term)||ma.includes(term);
+  });
+  if(!matches.length){ searchDiv.innerHTML='<div class="log-empty">No results found.</div>'; return; }
+  searchDiv.innerHTML = `<div style="font-size:12px;color:var(--muted);margin-bottom:10px">${matches.length} result${matches.length===1?'':'s'} across all months</div>`
+    + matches.map(e=>`
+    <div class="entry">
+      <div class="entry-row1">
+        <span class="entry-name">${e.patient||'—'}</span><span style="font-size:12px;color:var(--muted)">DOB: ${fmt(e.dob)||'—'}</span>
+        <span class="entry-date">${e.location?'📍'+e.location+' · ':''}Used ${fmt(e.dateUsed)||'—'}</span>
+      </div>
+      <div class="entry-chips">
+        <span class="chip">Ordered ${fmt(e.dateOrdered)||'—'}</span>
+        <span class="chip">Rcvd ${fmt(e.dateReceived)||'—'}</span>
+        <span class="chip">Qty ${e.qty||'—'}</span>
+        <span class="chip">Boxes ${e.boxes||'—'}</span>${e.boxesDispensed?'<span class="chip hl">Dispensed: '+e.boxesDispensed+'</span>':''}
+        ${e.lotNumber?'<span class="chip">Lot: '+e.lotNumber+'</span>':''}<span class="chip">Lot exp ${fmt(e.lotExp)||'—'}</span>
+        <span class="chip hl">${e.payment||'—'}${e.paymentNotes?': '+e.paymentNotes:''}</span>
+      </div>
+      <div class="entry-sigs">
+        <span>MD: <span class="sig-badge">${e.md||'—'}</span></span>
+        <span>MA: <span class="sig-badge">${e.ma||'—'}</span></span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderLog(){
+  renderMonthBar();
+  renderEntries();
+  // Refresh from cloud if online
+  if(isOnline()){
+    loadFromCloud().then(ok=>{
+      if(ok){ renderMonthBar(); renderEntries(); updateStats(); }
+    });
+  }
+}
+
+// ── All-products mode ──
+let allProductsMode = false;
+
+function toggleAllProducts(){
+  allProductsMode = !allProductsMode;
+  const btn = g('all-toggle');
+  const exportBtn = g('export-btn');
+  const exportLabel = g('export-label');
+  const clearBtn = g('clear-btn');
+  const searchInput = g('search-input');
+  if(allProductsMode){
+    // Toggle button — neutral dark
+    btn.style.background = '#4A5568'; btn.style.color = '#fff'; btn.style.borderColor = '#4A5568';
+    btn.textContent = 'On';
+    // Export button — neutral
+    exportBtn.style.background = '#4A5568';
+    exportLabel.textContent = 'Export all products';
+    clearBtn.style.display = 'none';
+    searchInput.placeholder = 'Search across all products...';
+    // Tab active indicator — neutral
+    document.querySelectorAll('.tab.active').forEach(t=>{t.style.color='#4A5568';t.style.borderBottomColor='#4A5568';});
+    // Month bar active — neutral
+    document.querySelectorAll('.month-btn.active').forEach(m=>{m.style.background='#4A5568';m.style.borderColor='#4A5568';});
+  } else {
+    btn.style.background = 'var(--bg)'; btn.style.color = 'var(--muted)'; btn.style.borderColor = 'var(--border)';
+    btn.textContent = 'Off';
+    exportBtn.style.background = 'var(--accent)';
+    exportLabel.textContent = 'Export month';
+    clearBtn.style.display = '';
+    searchInput.placeholder = 'Search by name, DOB, MD, or MA...';
+    // Restore tab and month bar to accent color
+    document.querySelectorAll('.tab.active').forEach(t=>{t.style.color='';t.style.borderBottomColor='';});
+    document.querySelectorAll('.month-btn.active').forEach(m=>{m.style.background='';m.style.borderColor='';});
+  }
+  g('search-input').value = '';
+  g('search-results').style.display = 'none';
+  g('month-section').style.display = 'block';
+  updateStats();
+  renderLog();
+}
+
+function getAllProductsEntries(monthKey){
+  const allData = load();
+  const rows = [];
+  Object.keys(PRODUCT_LABELS).forEach(prod => {
+    const pdata = (cloudCacheTime && cloudCache[prod]) ? cloudCache[prod] : (allData[prod]||{});
+    const entries = monthKey ? (pdata[monthKey]||[]) : Object.values(pdata).flat();
+    entries.forEach(e => rows.push({...e, _product: prod}));
+  });
+  return rows.sort((a,b)=>(b.savedOn||'').localeCompare(a.savedOn||''));
+}
+
+function getAllMonthKeys(){
+  const allData = load();
+  const keySet = new Set();
+  keySet.add(currentMonthKey);
+  Object.keys(PRODUCT_LABELS).forEach(prod => {
+    Object.keys(allData[prod]||{}).forEach(k => keySet.add(k));
+  });
+  return [...keySet].sort().reverse();
+}
+
+function entryCard(e, prodOverride){
+  const prod = prodOverride || activeProduct;
+  const label = PRODUCT_LABELS[prod]||prod;
+  return `
+    <div class="entry">
+      <div class="entry-row1">
+        <span class="entry-name">${e.patient||'—'}</span><span style="font-size:12px;color:var(--muted)">DOB: ${fmt(e.dob)||'—'}</span>
+        <span class="entry-date">${e.location?'📍'+e.location+' · ':''}Used ${fmt(e.dateUsed)||'—'}</span>
+      </div>
+      ${prodOverride?`<div style="margin-bottom:5px"><span class="chip" style="background:#F0F0F5;color:#4A5568;font-weight:600">${label}</span></div>`:''}
+      <div class="entry-chips">
+        <span class="chip">Ordered ${fmt(e.dateOrdered)||'—'}</span>
+        <span class="chip">Rcvd ${fmt(e.dateReceived)||'—'}</span>
+        <span class="chip">Qty ${e.qty||'—'}</span>
+        <span class="chip">Boxes ${e.boxes||'—'}</span>${e.boxesDispensed?'<span class="chip hl">Dispensed: '+e.boxesDispensed+'</span>':''}
+        ${e.lotNumber?'<span class="chip">Lot: '+e.lotNumber+'</span>':''}<span class="chip">Lot exp ${fmt(e.lotExp)||'—'}</span>
+        <span class="chip hl">${e.payment||'—'}${e.paymentNotes?': '+e.paymentNotes:''}</span>
+      </div>
+      ${e.treatmentNotes?`<div style="font-size:12px;color:var(--muted);margin-top:5px;padding-top:5px;border-top:0.5px solid var(--border)">📋 ${e.treatmentNotes}</div>`:''}
+      <div class="entry-sigs">
+        <span>MD: <span class="sig-badge">${e.md||'—'}</span></span>
+        <span>MA: <span class="sig-badge">${e.ma||'—'}</span></span>
+      </div>
+      <button onclick="editEntry('${e._id}','${prodOverride||activeProduct}')" style="width:100%;margin-top:10px;padding:10px;font-size:14px;font-weight:500;color:var(--accent);background:var(--accent-light);border:none;border-radius:var(--radius-sm);cursor:pointer">✏️ Edit this entry</button>
+    </div>`;
+}
+
+function exportAllCSV(){
+  const entries = getAllProductsEntries(selectedMonth);
+  if(!entries.length){ showToast('No entries to export'); return; }
+  const cols = ['Product','Location','Patient Name','Treatment Notes','Date Ordered','Qty Ordered','Date Received','# of Boxes','Boxes Dispensed','Lot Number','Patient DOB','Date Used','Lot Expiration','Payment Method','Payment Notes','MD Initial','MA Initial','Saved On'];
+  const rows = entries.map(e=>[
+    PRODUCT_LABELS[e._product]||e._product, e.location||'', e.patient||'', e.treatmentNotes||'', fmt(e.dateOrdered), e.qty, fmt(e.dateReceived),
+    e.boxes, e.boxesDispensed||'', e.lotNumber||'', fmt(e.dob), fmt(e.dateUsed), fmt(e.lotExp),
+    e.payment, e.paymentNotes, e.md, e.ma, fmt(e.savedOn)
+  ].map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(','));
+  const csv=[cols.join(','),...rows].join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`all_products_${selectedMonth}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  showToast(`All products ${monthLabel(selectedMonth)} exported ✓`);
+}
+
+function exportCSV(){
+  if(allProductsMode){ exportAllCSV(); return; }
+  const pdata = getProductData(activeProduct);
+  const entries = pdata[selectedMonth]||[];
+  if(!entries.length){ showToast('No entries to export'); return; }
+  const cols = ['Product','Location','Patient Name','Treatment Notes','Date Ordered','Qty Ordered','Date Received','# of Boxes','Boxes Dispensed','Lot Number','Patient DOB','Date Used','Lot Expiration','Payment Method','Payment Notes','MD Initial','MA Initial','Saved On'];
+  const rows = entries.map(e=>[
+    PRODUCT_LABELS[activeProduct],e.location||'',e.patient||'',e.treatmentNotes||'',fmt(e.dateOrdered),e.qty,fmt(e.dateReceived),e.boxes,e.boxesDispensed||'',e.lotNumber||'',
+    fmt(e.dob),fmt(e.dateUsed),fmt(e.lotExp),e.payment,e.paymentNotes,e.md,e.ma,fmt(e.savedOn)
+  ].map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(','));
+  const csv=[cols.join(','),...rows].join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`${activeProduct}_log_${selectedMonth}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  showToast(`${PRODUCT_LABELS[activeProduct]} ${monthLabel(selectedMonth)} exported ✓`);
+}
+
+function clearMonth(){
+  const label=`${PRODUCT_LABELS[activeProduct]} — ${monthLabel(selectedMonth)}`;
+  if(!confirm(`Clear all entries for ${label}?\n\nExport first if you need a record.`)) return;
+  const pdata=getProductData(activeProduct);
+  delete pdata[selectedMonth];
+  saveProductData(activeProduct,pdata);
+  updateStats(); renderLog();
+  showToast(`${monthLabel(selectedMonth)} cleared`);
+}
+
+function submitEntry(){
+  const dob=toISO(g('f-dob').value), dateUsed=toISO(g('f-date-used').value), md=g('f-md').value.trim().toUpperCase();
+  const location=getDDVal('f-location-bb');
+  if(!location){ showToast('Please select a location'); return; }
+  if(!dob||!dateUsed||!md){ showToast('DOB, date used & MD initial required'); return; }
+  const usedMonth=dateUsed.substring(0,7);
+  const entry={
+    dateOrdered:toISO(g('f-date-ordered').value), qty:g('f-qty').value,
+    dateReceived:toISO(g('f-date-received').value), boxes:g('f-boxes').value,
+    location:getDDVal('f-location-bb'), patient:g('f-patient').value.trim(), dob, dateUsed, treatmentNotes:g('f-treatment-notes').value.trim(), lotNumber:g('f-lot-number').value.trim(), boxesDispensed:g('f-boxes-dispensed').value, lotExp:toISO(g('f-lot-exp').value),
+    paymentNotes:getDDVal('f-payment')==='Other'?g('f-payment-notes').value.trim():'',
+    payment:getDDVal('f-payment'),
+    md, ma:g('f-ma').value.trim().toUpperCase(),
+    savedOn:today, monthKey:usedMonth, _id:Date.now()+'-'+Math.random().toString(36).substr(2,6)
+  };
+  const pdata=getProductData(activeProduct);
+  if(!pdata[usedMonth]) pdata[usedMonth]=[];
+  pdata[usedMonth].push(entry);
+  saveProductData(activeProduct,pdata);
+  updateStats();
+  // Cloud sync
+  const cloudEntry = {...entry, product: PRODUCT_LABELS[activeProduct]};
+  if(isOnline()){
+    cloudSave('BuyAndBill', cloudEntry).then(ok=>{
+      if(!ok){ addToQueue(QUEUE_KEY_BB, 'save', 'BuyAndBill', cloudEntry); }
+    });
+  } else {
+    addToQueue(QUEUE_KEY_BB, 'save', 'BuyAndBill', cloudEntry);
+    showToast(`Saved locally — will sync when online`);
+  }
+  const _savedPatient = g('f-patient').value.trim();
+  const _savedProduct = PRODUCT_LABELS[activeProduct];
+  ['f-date-ordered','f-qty','f-date-received','f-boxes','f-boxes-dispensed','f-dob','f-lot-exp','f-lot-number','f-md','f-ma','f-payment-notes','f-patient','f-treatment-notes'].forEach(id=>g(id).value='');
+  setDDVal('f-location-bb','',['','Temecula','Riverside','Corona']);
+  setDDVal('f-payment','',['','Insurance','Cash','Credit card','Other']);
+  g('payment-notes-field').style.display='none';
+  g('f-date-used').value=today;
+  g('pane-form').scrollTop=0;
+  showSuccess(_savedPatient, _savedProduct);
+}
+
+
+let editingId = null;
+let editingProduct = null;
+
+function editEntry(id, prod){
+  const pdata = getProductData(prod);
+  let entry = null;
+  for(const month of Object.values(pdata)){
+    entry = month.find(e=>e._id===id);
+    if(entry) break;
+  }
+  if(!entry) return;
+  editingId = id;
+  editingProduct = prod;
+  const eg = id => document.getElementById(id);
+  setDDVal('e-location-bb',entry.location||'',['','Temecula','Riverside','Corona']);
+  eg('e-patient').value      = entry.patient||'';
+  eg('e-dob').value          = fromISO(entry.dob||'');
+  eg('e-date-used').value    = fromISO(entry.dateUsed||'');
+  eg('e-date-ordered').value = fromISO(entry.dateOrdered||'');
+  eg('e-qty').value          = entry.qty||'';
+  eg('e-date-received').value= fromISO(entry.dateReceived||'');
+  eg('e-boxes').value        = entry.boxes||'';
+  eg('e-boxes-dispensed').value = entry.boxesDispensed||'';
+  eg('e-lot-number').value   = entry.lotNumber||'';
+  eg('e-lot-exp').value      = fromISO(entry.lotExp||'');
+  setDDVal('e-payment',entry.payment||'',['','Insurance','Cash','Credit card','Other']);
+  eg('e-payment-notes').value= entry.paymentNotes||'';
+  document.getElementById('e-payment-notes-row').style.display = (entry.payment||'')==='Other'?'flex':'none';
+  eg('e-md').value           = entry.md||'';
+  eg('e-ma').value           = entry.ma||'';
+  eg('e-treatment-notes').value = entry.treatmentNotes||'';
+  g('edit-modal').style.display='block';
+  document.body.style.overflow='hidden';
+}
+
+function closeEdit(){
+  g('edit-modal').style.display='none';
+  document.body.style.overflow='';
+  editingId=null; editingProduct=null;
+}
+
+function saveEdit(){
+  if(!editingId) return;
+  const pdata = getProductData(editingProduct);
+  const eg = id => document.getElementById(id);
+  for(const month of Object.keys(pdata)){
+    const idx = pdata[month].findIndex(e=>e._id===editingId);
+    if(idx>-1){
+      pdata[month][idx] = {
+        ...pdata[month][idx],
+        location:      getDDVal('e-location-bb'),
+        patient:       eg('e-patient').value.trim(),
+        dob:           toISO(eg('e-dob').value),
+        dateUsed:      toISO(eg('e-date-used').value),
+        dateOrdered:   toISO(eg('e-date-ordered').value),
+        qty:           eg('e-qty').value,
+        dateReceived:  toISO(eg('e-date-received').value),
+        boxes:         eg('e-boxes').value,
+        boxesDispensed:eg('e-boxes-dispensed').value,
+        lotNumber:     eg('e-lot-number').value.trim(),
+        lotExp:        toISO(eg('e-lot-exp').value),
+        payment:       getDDVal('e-payment'),
+        paymentNotes:  getDDVal('e-payment')==='Other'?eg('e-payment-notes').value.trim():'',
+        md:            eg('e-md').value.toUpperCase(),
+        ma:            eg('e-ma').value.toUpperCase(),
+        treatmentNotes: eg('e-treatment-notes').value.trim(),
+      };
+      saveProductData(editingProduct, pdata);
+      const cloudUpdateEntry = {...pdata[month][idx], product: PRODUCT_LABELS[editingProduct]};
+      if(isOnline()){ cloudUpdate('BuyAndBill', cloudUpdateEntry); }
+      else { addToQueue(QUEUE_KEY_BB, 'update', 'BuyAndBill', cloudUpdateEntry); }
+      break;
+    }
+  }
+  closeEdit();
+  updateStats();
+  renderLog();
+  showToast('Entry updated ✓');
+}
+
+function deleteEntry(){
+  if(!confirm('Delete this entry? This cannot be undone.')) return;
+  const pdata = getProductData(editingProduct);
+  for(const month of Object.keys(pdata)){
+    const idx = pdata[month].findIndex(e=>e._id===editingId);
+    if(idx>-1){
+      const deletedId = pdata[month][idx]._id;
+      pdata[month].splice(idx,1);
+      if(!pdata[month].length) delete pdata[month];
+      saveProductData(editingProduct, pdata);
+      if(isOnline()){ cloudDelete('BuyAndBill', deletedId); }
+      else { addToQueue(QUEUE_KEY_BB, 'delete', 'BuyAndBill', deletedId); }
+      break;
+    }
+  }
+  closeEdit();
+  updateStats();
+  renderLog();
+  showToast('Entry deleted');
+}
+
+
+// Auto-format date inputs as MM/DD/YYYY while typing
+function fmtDateInput(el){
+  let v = el.value.replace(/\D/g,'');
+  if(v.length>=3) v = v.substring(0,2)+'/'+v.substring(2);
+  if(v.length>=6) v = v.substring(0,5)+'/'+v.substring(5,9);
+  el.value = v;
+}
+
+// Convert MM/DD/YYYY to YYYY-MM-DD for storage, and back for display
+function toISO(d){
+  if(!d) return '';
+  d = String(d).trim();
+  if(/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+  if(/^\d{2}\/\d{2}\/\d{4}$/.test(d)){
+    const [m,dy,y]=d.split('/');
+    return `${y}-${m}-${dy}`;
+  }
+  return '';
+}
+function fromISO(d){
+  if(!d) return '';
+  d = String(d).trim();
+  if(/^\d{2}\/\d{2}\/\d{4}$/.test(d)) return d;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(d)){
+    const [y,m,dy]=d.split('-');
+    return `${m}/${dy}/${y}`;
+  }
+  return '';
+}
+
+// ── Custom dropdown system ──────────────────────────────────────────
+let ddCallback = null;
+let ddCurrentId = null;
+
+function openDropdown(triggerId, options, currentVal, title, callback){
+  ddCallback = callback;
+  ddCurrentId = triggerId;
+  const sheet = document.getElementById('dd-sheet');
+  document.getElementById('dd-sheet-title').textContent = title;
+  const optContainer = document.getElementById('dd-options');
+  optContainer.innerHTML = options.map(o => {
+    const val = typeof o === 'object' ? o.value : o;
+    const lbl = typeof o === 'object' ? o.label : o;
+    return `<div class="dd-option${val===currentVal?' selected':''}" onclick="selectDDOption('${val.replace(/'/g,"\'")}','${triggerId}')">${lbl}</div>`;
+  }).join('');
+  document.getElementById('dd-overlay').style.display='block';
+  // scroll selected into view
+  const sel = optContainer.querySelector('.selected');
+  if(sel) setTimeout(()=>sel.scrollIntoView({block:'center'}),50);
+}
+
+function selectDDOption(val, triggerId){
+  if(ddCallback) ddCallback(val);
+  closeDDOverlay();
+}
+
+function closeDDOverlay(){
+  document.getElementById('dd-overlay').style.display='none';
+  ddCallback=null; ddCurrentId=null;
+}
+
+function getDDVal(id){ return document.getElementById(id+'-val').dataset.value||''; }
+
+function setDDVal(id, val, options){
+  const el = document.getElementById(id+'-val');
+  if(!el) return;
+  if(!val){ el.textContent='Select...'; el.dataset.value=''; el.className='dd-value placeholder'; return; }
+  const opt = options.find(o=>(typeof o==='object'?o.value:o)===val);
+  el.textContent = opt ? (typeof opt==='object'?opt.label:opt) : val;
+  el.dataset.value = val;
+  el.className='dd-value';
+}
+
+// ── Google Sheets sync ──────────────────────────────────────────
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwpJN3skXrXIA3-HB-1AHxlzir7ZVGKZxg7aRbW7Pk92NnkvozpZjsDzGa2lx-yZwx8Rw/exec';
+let syncPending = false;
+
+async function cloudSave(sheet, entry) {
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: {'Content-Type': 'text/plain'},
+      body: JSON.stringify({ action: 'saveEntry', sheet, entry })
+    });
+    const json = await res.json();
+    return json.success;
+  } catch(e) {
+    console.warn('Cloud save failed:', e);
+    return false;
+  }
+}
+
+async function cloudUpdate(sheet, entry) {
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: {'Content-Type': 'text/plain'},
+      body: JSON.stringify({ action: 'updateEntry', sheet, entry })
+    });
+    const json = await res.json();
+    return json.success;
+  } catch(e) {
+    console.warn('Cloud update failed:', e);
+    return false;
+  }
+}
+
+async function cloudDelete(sheet, id) {
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: {'Content-Type': 'text/plain'},
+      body: JSON.stringify({ action: 'deleteEntry', sheet, id })
+    });
+    const json = await res.json();
+    return json.success;
+  } catch(e) {
+    console.warn('Cloud delete failed:', e);
+    return false;
+  }
+}
+
+async function cloudGetEntries(sheet) {
+  try {
+    const res = await fetch(SCRIPT_URL + '?action=getEntries&sheet=' + sheet);
+    const json = await res.json();
+    return json.entries || [];
+  } catch(e) {
+    console.warn('Cloud fetch failed:', e);
+    return null;
+  }
+}
+
+function isOnline() { return navigator.onLine; }
+
+// ── Offline Queue System ──────────────────────────────────────────
+const QUEUE_KEY_BB = 'ossm_queue_bb';
+const QUEUE_KEY_PH = 'ossm_queue_ph';
+
+function getQueue(qKey){ try{ return JSON.parse(localStorage.getItem(qKey)||'[]'); }catch(e){ return []; } }
+function saveQueue(qKey, q){ localStorage.setItem(qKey, JSON.stringify(q)); }
+
+function addToQueue(qKey, action, sheet, payload){
+  const q = getQueue(qKey);
+  q.push({ action, sheet, payload, queuedAt: new Date().toISOString() });
+  saveQueue(qKey, q);
+  updateQueueBanner(qKey);
+}
+
+function removeFromQueue(qKey, index){
+  const q = getQueue(qKey);
+  q.splice(index, 1);
+  saveQueue(qKey, q);
+  updateQueueBanner(qKey);
+}
+
+function updateQueueBanner(qKey){
+  const bannerId = qKey === QUEUE_KEY_BB ? 'queue-banner-bb' : 'queue-banner-ph';
+  const banner = document.getElementById(bannerId);
+  if(!banner) return;
+  const q = getQueue(qKey);
+  const pending = q.length;
+  if(pending > 0){
+    banner.style.display = 'flex';
+    banner.querySelector('.queue-count').textContent = pending + ' entr' + (pending===1?'y':'ies') + ' waiting to sync';
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+async function flushQueue(qKey){
+  const q = getQueue(qKey);
+  if(!q.length || !isOnline()) return;
+  
+  const banner = document.getElementById(qKey === QUEUE_KEY_BB ? 'queue-banner-bb' : 'queue-banner-ph');
+  if(banner) banner.querySelector('.queue-count').textContent = 'Syncing...';
+
+  let remaining = [...q];
+  let failed = [];
+
+  for(const item of remaining){
+    try {
+      let ok = false;
+      if(item.action === 'save'){
+        ok = await cloudSave(item.sheet, item.payload);
+      } else if(item.action === 'update'){
+        ok = await cloudUpdate(item.sheet, item.payload);
+      } else if(item.action === 'delete'){
+        ok = await cloudDelete(item.sheet, item.payload);
+      }
+      if(!ok) failed.push(item);
+    } catch(e){
+      failed.push(item);
+    }
+  }
+
+  saveQueue(qKey, failed);
+  updateQueueBanner(qKey);
+  
+  if(failed.length === 0 && remaining.length > 0){
+    showToast('✓ ' + remaining.length + ' entr' + (remaining.length===1?'y':'ies') + ' synced to Google Sheets');
+  } else if(failed.length > 0){
+    showToast(failed.length + ' entries still pending — will retry');
+  }
+}
+
+// Auto-flush when coming back online
+window.addEventListener('online', function(){
+  updateSyncStatus();
+  setTimeout(()=>{ flushQueue(QUEUE_KEY_BB); flushQueue(QUEUE_KEY_PH); }, 1000);
+});
+
+// Flush on load if online
+window.addEventListener('load', function(){
+  setTimeout(()=>{
+    if(isOnline()){
+      flushQueue(QUEUE_KEY_BB);
+      flushQueue(QUEUE_KEY_PH);
+    }
+    updateQueueBanner(QUEUE_KEY_BB);
+    updateQueueBanner(QUEUE_KEY_PH);
+  }, 1500);
+});
+
+// ── Cloud-first log loading ──────────────────────────────────────
+let cloudCache = {}; // { product: { monthKey: [entries] } }
+let cloudCacheTime = 0;
+let isLoadingCloud = false;
+
+async function loadFromCloud(){
+  if(!isOnline()) return false;
+  try {
+    isLoadingCloud = true;
+    showLogLoading(true);
+    // Fetch all entries from BuyAndBill sheet
+    const res = await fetch(SCRIPT_URL + '?action=getEntries&sheet=BuyAndBill', {redirect:'follow'});
+    const json = await res.json();
+    if(!json.success) return false;
+
+    // Organise by product and month
+    const newCache = {};
+    json.entries.forEach(row => {
+      // Map sheet columns back to entry object
+      const entry = {
+        _id:            row['Entry ID']||'',
+        location:       row['Location']||'',
+        product:        row['Product']||'',
+        patient:        row['Patient Name']||'',
+        treatmentNotes: row['Treatment Notes']||'',
+        dateOrdered:    row['Date Ordered']||'',
+        qty:            row['Qty Ordered']||'',
+        dateReceived:   row['Date Received']||'',
+        boxes:          row['# of Boxes']||'',
+        boxesDispensed: row['Boxes Dispensed']||'',
+        lotNumber:      row['Lot Number']||'',
+        lotExp:         row['Lot Expiration']||'',
+        dob:            row['Patient DOB']||'',
+        dateUsed:       row['Date Used']||'',
+        payment:        row['Payment Method']||'',
+        paymentNotes:   row['Payment Notes']||'',
+        md:             row['MD Initial']||'',
+        ma:             row['MA Initial']||'',
+        savedOn:        row['Saved On']||'',
+      };
+      // Find matching product key
+      const prodKey = Object.keys(PRODUCT_LABELS).find(k => PRODUCT_LABELS[k] === entry.product) || 'orthovisc';
+      if(!newCache[prodKey]) newCache[prodKey] = {};
+      // Get month from dateUsed or savedOn
+      // Normalise all date fields from sheet
+      ['dateUsed','dob','lotExp','dateOrdered','dateReceived','savedOn'].forEach(f=>{
+        if(entry[f]) entry[f] = normaliseDate(entry[f]);
+      });
+      const dateStr = entry.dateUsed || entry.savedOn || '';
+      const monthKey = dateStr.length >= 7 ? dateStr.substring(0,7) : currentMonthKey;
+      if(!newCache[prodKey][monthKey]) newCache[prodKey][monthKey] = [];
+      newCache[prodKey][monthKey].push(entry);
+    });
+
+    cloudCache = newCache;
+    cloudCacheTime = Date.now();
+
+    // Don't overwrite local storage — keep local as source of truth
+
+    return true;
+  } catch(e){
+    console.warn('Cloud load failed:', e);
+    return false;
+  } finally {
+    isLoadingCloud = false;
+    showLogLoading(false);
+  }
+}
+
+function showLogLoading(show){
+  let el = document.getElementById('log-loading');
+  if(!el) return;
+  el.style.display = show ? 'block' : 'none';
+}
+
+function getCloudOrLocal(prod){
+  // Use cloud cache if fresh (within 30s), else fall back to local
+  if(cloudCacheTime && (Date.now()-cloudCacheTime) < 30000 && cloudCache[prod]){
+    return cloudCache[prod];
+  }
+  return getProductData(prod);
+}
+function updateSyncStatus(){
+  const el = document.getElementById('sync-status');
+  if(!el) return;
+  if(navigator.onLine){
+    el.textContent='● Live'; el.style.color='#27AE60';
+  } else {
+    el.textContent='● Offline'; el.style.color='#C0392B';
+  }
+}
+window.addEventListener('online', updateSyncStatus);
+window.addEventListener('offline', updateSyncStatus);
+setTimeout(updateSyncStatus, 500);
+
+
+function showSuccess(patientName, med){
+  const sub = document.getElementById('success-sub');
+  const medName = med && med !== '' ? med : null;
+  if(patientName && medName){
+    sub.textContent = patientName + ' — ' + medName + ' has been added to the log.';
+  } else if(patientName){
+    sub.textContent = patientName + ' has been added to the log.';
+  } else {
+    sub.textContent = 'The entry has been added to the log.';
+  }
+  document.getElementById('success-overlay').classList.add('show');
+}
+
+function closeSuccess(){
+  document.getElementById('success-overlay').classList.remove('show');
+}
+
+function goToLog(){
+  closeSuccess();
+  // Switch to log tab
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab')[1].classList.add('active');
+  g('pane-log').classList.add('active');
+  renderLog();
+}
+function showToast(msg){
+  const t=g('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+g('f-date-used').value=today;
+setAccent('orthovisc');
+updateStats();
+</script>
+
+<!-- Edit modal -->
+<div id="edit-modal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.45)">
+  <div style="position:absolute;bottom:0;left:0;right:0;background:var(--card);border-radius:18px 18px 0 0;padding:20px 16px 36px;max-height:88vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <span style="font-size:17px;font-weight:600">Edit Entry</span>
+      <button onclick="closeEdit()" style="font-size:15px;color:var(--muted);background:none;border:none;cursor:pointer;padding:4px 8px">✕ Close</button>
+    </div>
+
+    <!-- Patient -->
+    <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin:0 0 8px 2px">Patient</div>
+    <div style="background:var(--bg);border-radius:var(--radius-sm);border:0.5px solid var(--border);overflow:hidden;margin-bottom:14px">
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border);cursor:pointer" onclick="openDropdown('e-location-bb',[{value:'',label:'Select...'},{value:'Temecula',label:'Temecula'},{value:'Riverside',label:'Riverside'},{value:'Corona',label:'Corona'}],getDDVal('e-location-bb'),'Location',function(v){setDDVal('e-location-bb',v,[{value:'',label:'Select...'},{value:'Temecula',label:'Temecula'},{value:'Riverside',label:'Riverside'},{value:'Corona',label:'Corona'}]);})">
+        <label style="font-size:14px;min-width:130px;flex-shrink:0;pointer-events:none">Location</label>
+        <span id="e-location-bb-val" class="dd-value placeholder" data-value="">Select...</span><span class="dd-arrow">›</span>
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:130px;flex-shrink:0">Patient name</label>
+        <input type="text" id="e-patient" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:130px;flex-shrink:0">Patient DOB</label>
+        <input type="text" id="e-dob" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px">
+        <label style="font-size:14px;min-width:130px;flex-shrink:0">Date used</label>
+        <input type="text" id="e-date-used" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0">
+      </div>
+    </div>
+
+    <!-- Order info -->
+    <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin:0 0 8px 2px">Order info</div>
+    <div style="background:var(--bg);border-radius:var(--radius-sm);border:0.5px solid var(--border);overflow:hidden;margin-bottom:14px">
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:130px;flex-shrink:0">Date ordered</label>
+        <input type="text" id="e-date-ordered" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:130px;flex-shrink:0">Qty ordered</label>
+        <input type="number" id="e-qty" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0" min="1" inputmode="numeric">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:130px;flex-shrink:0">Date received</label>
+        <input type="text" id="e-date-received" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px">
+        <label style="font-size:14px;min-width:130px;flex-shrink:0"># of boxes</label>
+        <input type="number" id="e-boxes" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0" min="1" inputmode="numeric">
+      </div>
+    </div>
+
+    <!-- Product -->
+    <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin:0 0 8px 2px">Product</div>
+    <div style="background:var(--bg);border-radius:var(--radius-sm);border:0.5px solid var(--border);overflow:hidden;margin-bottom:14px">
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:130px;flex-shrink:0">Boxes dispensed</label>
+        <input type="number" id="e-boxes-dispensed" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0" min="1" inputmode="numeric">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:130px;flex-shrink:0">Lot number</label>
+        <input type="text" id="e-lot-number" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:130px;flex-shrink:0">Lot expiration</label>
+        <input type="text" id="e-lot-exp" placeholder="MM/DD/YYYY" inputmode="numeric" oninput="fmtDateInput(this)" maxlength="10" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border);cursor:pointer" onclick="openDropdown('e-payment',['','Insurance','Cash','Credit card','Other'],getDDVal('e-payment'),'Payment Method',function(v){setDDVal('e-payment',v,['','Insurance','Cash','Credit card','Other']);document.getElementById('e-payment-notes-row').style.display=v==='Other'?'flex':'none';})">
+        <label style="font-size:14px;min-width:130px;flex-shrink:0;pointer-events:none">Payment method</label>
+        <span id="e-payment-val" class="dd-value placeholder" data-value="">Select...</span><span class="dd-arrow">›</span>
+      </div>
+      <div id="e-payment-notes-row" style="display:none;align-items:flex-start;padding:12px 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:130px;flex-shrink:0;padding-top:3px">Payment notes</label>
+        <textarea id="e-payment-notes" style="flex:1;padding-left:10px;min-height:44px;border:none;outline:none;font-size:14px;background:transparent;font-family:inherit;resize:none;line-height:1.5"></textarea>
+      </div>
+    </div>
+
+    <!-- Sign-off -->
+    <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin:0 0 8px 2px">Sign-off</div>
+    <div style="background:var(--bg);border-radius:var(--radius-sm);border:0.5px solid var(--border);overflow:hidden;margin-bottom:18px">
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:130px;flex-shrink:0">MD initial</label>
+        <input type="text" id="e-md" maxlength="5" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0;text-transform:uppercase">
+      </div>
+      <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:0.5px solid var(--border)">
+        <label style="font-size:14px;min-width:130px;flex-shrink:0">MA initial</label>
+        <input type="text" id="e-ma" maxlength="5" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;text-align:right;font-family:inherit;padding:12px 0;text-transform:uppercase">
+      </div>
+    </div>
+
+    <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin:0 0 8px 2px">Treatment notes</div>
+    <div style="background:var(--bg);border-radius:var(--radius-sm);border:0.5px solid var(--border);overflow:hidden;margin-bottom:18px">
+      <div style="display:flex;align-items:flex-start;padding:12px 14px">
+        <textarea id="e-treatment-notes" placeholder="e.g. injection site, dosage notes, patient reaction..." style="width:100%;min-height:72px;border:none;outline:none;font-size:14px;background:transparent;font-family:inherit;resize:none;line-height:1.5"></textarea>
+      </div>
+    </div>
+
+    <button onclick="saveEdit()" style="width:100%;padding:15px;font-size:16px;font-weight:600;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);cursor:pointer;margin-bottom:8px">Save changes</button>
+    <button onclick="deleteEntry()" style="width:100%;padding:12px;font-size:14px;font-weight:500;background:none;color:var(--danger);border:0.5px solid var(--border);border-radius:var(--radius);cursor:pointer">Delete this entry</button>
+  </div>
+</div>
+
+<!-- Custom dropdown overlay -->
+<div id="dd-overlay" class="dd-overlay" onclick="closeDDOverlay()">
+  <div id="dd-sheet" class="dd-sheet" onclick="event.stopPropagation()">
+    <div class="dd-sheet-header">
+      <span id="dd-sheet-title" class="dd-sheet-title"></span>
+      <button class="dd-sheet-cancel" onclick="closeDDOverlay()">Cancel</button>
+    </div>
+    <div id="dd-options" class="dd-options"></div>
+  </div>
+</div>
+
+<!-- Success overlay -->
+<div id="success-overlay" class="success-overlay">
+  <div class="success-card">
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="success-title">Entry Saved!</div>
+    <div class="success-sub" id="success-sub">The entry has been added to the log.</div>
+    <button class="success-btn" onclick="goToLog()">View in Log</button>
+    <button class="success-btn-ghost" onclick="closeSuccess()">Add Another Entry</button>
+  </div>
+</div>
+
+</body>
+</html>
